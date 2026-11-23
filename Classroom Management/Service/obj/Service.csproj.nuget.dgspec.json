@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\toghrulama\\Desktop\\New folder\\Classroom Management\\Service\\Service.csproj": {}
+    "C:\\Users\\toghrulama\\Desktop\\Claasroom Management system\\Classroom Management\\Service\\Service.csproj": {}
   },
   "projects": {
-    "C:\\Users\\toghrulama\\Desktop\\New folder\\Classroom Management\\Service\\Service.csproj": {
+    "C:\\Users\\toghrulama\\Desktop\\Claasroom Management system\\Classroom Management\\Service\\Service.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\toghrulama\\Desktop\\New folder\\Classroom Management\\Service\\Service.csproj",
+        "projectUniqueName": "C:\\Users\\toghrulama\\Desktop\\Claasroom Management system\\Classroom Management\\Service\\Service.csproj",
         "projectName": "Service",
-        "projectPath": "C:\\Users\\toghrulama\\Desktop\\New folder\\Classroom Management\\Service\\Service.csproj",
+        "projectPath": "C:\\Users\\toghrulama\\Desktop\\Claasroom Management system\\Classroom Management\\Service\\Service.csproj",
         "packagesPath": "C:\\Users\\toghrulama\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\toghrulama\\Desktop\\New folder\\Classroom Management\\Service\\obj\\",
+        "outputPath": "C:\\Users\\toghrulama\\Desktop\\Claasroom Management system\\Classroom Management\\Service\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
