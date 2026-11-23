@@ -1,3 +1,6 @@
 <Solution>
   <Project Path="Classroom Management C# Mini Project/Classroom Management C# Mini Project.csproj" />
+  <Project Path="Domain/Domain.csproj" Id="fc5b077f-f06a-4da6-aea7-06ed72010cd9" />
+  <Project Path="Repository/Repository.csproj" Id="aca0e85d-e5db-4faf-a32a-9e1d70f4bf39" />
+  <Project Path="Service/Service.csproj" Id="4553dfb1-0dc0-48a3-a63f-248e2633423e" />
 </Solution>
