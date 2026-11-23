@@ -37,11 +37,6 @@ namespace Service.RoomService
             return _repo.GetAll();
         }
 
-        public Room GetRoomByGroup(Group group)
-        {
-            throw new NotImplementedException();
-        }
-
         public Room GetRoomById(int id)
         {
             return _repo.GetById(id);

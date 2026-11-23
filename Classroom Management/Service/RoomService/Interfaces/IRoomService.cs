@@ -16,6 +16,5 @@ namespace Service.RoomService.Interfaces
         List<Room> GetRoomsByCapacity(int cap);
         List<Room> SearchRoomsByName(string name);
         List<Room> GetRoomsByNameOrFloor(string cond , string input);
-        Room GetRoomByGroup(Group group);
     }
 }

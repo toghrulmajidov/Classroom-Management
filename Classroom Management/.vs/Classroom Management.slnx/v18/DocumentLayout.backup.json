@@ -3,7 +3,12 @@
   "WorkspaceRootPath": "C:\\Users\\HP\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\HP\\Desktop\\Code-Academy\\ConsoleAppLab\\Services\\IMovieService.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{4553DFB1-0DC0-48A3-A63F-248E2633423E}|Service\\Service.csproj|c:\\users\\hp\\desktop\\c-mini-project-classroom-management\\classroom management\\service\\roomservice\\roomservices.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4553DFB1-0DC0-48A3-A63F-248E2633423E}|Service\\Service.csproj|solutionrelative:service\\roomservice\\roomservices.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4553DFB1-0DC0-48A3-A63F-248E2633423E}|Service\\Service.csproj|c:\\users\\hp\\desktop\\c-mini-project-classroom-management\\classroom management\\service\\roomservice\\interfaces\\iroomservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4553DFB1-0DC0-48A3-A63F-248E2633423E}|Service\\Service.csproj|solutionrelative:service\\roomservice\\interfaces\\iroomservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -13,19 +18,32 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 1,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "IMovieService.cs",
-              "DocumentMoniker": "C:\\Users\\HP\\Desktop\\Code-Academy\\ConsoleAppLab\\Services\\IMovieService.cs",
-              "RelativeDocumentMoniker": "..\\..\\Code-Academy\\ConsoleAppLab\\Services\\IMovieService.cs",
-              "ToolTip": "C:\\Users\\HP\\Desktop\\Code-Academy\\ConsoleAppLab\\Services\\IMovieService.cs",
-              "RelativeToolTip": "..\\..\\Code-Academy\\ConsoleAppLab\\Services\\IMovieService.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "DocumentIndex": 1,
+              "Title": "IRoomService.cs",
+              "DocumentMoniker": "C:\\Users\\HP\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Service\\RoomService\\Interfaces\\IRoomService.cs",
+              "RelativeDocumentMoniker": "Service\\RoomService\\Interfaces\\IRoomService.cs",
+              "ToolTip": "C:\\Users\\HP\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Service\\RoomService\\Interfaces\\IRoomService.cs*",
+              "RelativeToolTip": "Service\\RoomService\\Interfaces\\IRoomService.cs*",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAABFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-23T13:06:14.708Z",
+              "WhenOpened": "2026-11-23T13:47:06.555Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "RoomServices.cs",
+              "DocumentMoniker": "C:\\Users\\HP\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Service\\RoomService\\RoomServices.cs",
+              "RelativeDocumentMoniker": "Service\\RoomService\\RoomServices.cs",
+              "ToolTip": "C:\\Users\\HP\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Service\\RoomService\\RoomServices.cs*",
+              "RelativeToolTip": "Service\\RoomService\\RoomServices.cs*",
+              "ViewState": "AgIAABoAAAAAAAAAAAAIwCYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-23T13:46:02.299Z",
               "EditorCaption": ""
             }
           ]
