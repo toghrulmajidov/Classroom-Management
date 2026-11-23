@@ -1,6 +1,7 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\toghrulama\\Desktop\\Claasroom Management system\\Classroom Management\\",
+<<<<<<< HEAD
   "Documents": [
     {
       "AbsoluteMoniker": "D:0:0:{4553DFB1-0DC0-48A3-A63F-248E2633423E}|Service\\Service.csproj|c:\\users\\toghrulama\\desktop\\claasroom management system\\classroom management\\service\\class1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -15,10 +16,14 @@
       "RelativeMoniker": "D:0:0:{D4D1EB0A-0567-8816-6388-6DC2B2A31A28}|Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj|solutionrelative:classroom management c# mini project\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
+=======
+  "Documents": [],
+>>>>>>> fb6a77d792a52a59a2457d128514955d56192035
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
       "VerticalTabListWidth": 256,
+<<<<<<< HEAD
       "DocumentGroups": [
         {
           "DockedWidth": 200,
@@ -64,6 +69,9 @@
           ]
         }
       ]
+=======
+      "DocumentGroups": []
+>>>>>>> fb6a77d792a52a59a2457d128514955d56192035
     }
   ]
 }
