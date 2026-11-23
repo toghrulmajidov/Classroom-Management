@@ -61,7 +61,7 @@ namespace Service.RoomService
                 var normalizedName = input.Trim();
                 return _repo.SearchCondition(x =>
                     x.RoomName != null &&
-                    x.RoomName.Equals(normalizedName, StringComparison.OrdinalIgnoreCase));
+                    x.RoomName.Contains(normalizedName, StringComparison.OrdinalIgnoreCase));
             }
             else if (string.Equals("Floor", normalizedCond, StringComparison.OrdinalIgnoreCase))
             {
