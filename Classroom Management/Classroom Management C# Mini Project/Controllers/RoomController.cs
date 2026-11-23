@@ -1,4 +1,5 @@
 ﻿using Classroom_Management_C__Mini_Project.Helpers;
+using Classroom_Management_C__Mini_Project.Helpers.Enums;
 using Classroom_Management_C__Mini_Project.Helpers.Exceptions;
 using Domain.Entity;
 using Service.GroupService.Interfaces;
@@ -21,7 +22,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             _groupService = groupService;
         }
 
-        public void Run()
+        public void RoomMenu()
         {
             while (true)
             {
@@ -43,51 +44,60 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 string choice = Console.ReadLine().Trim();
                 Console.WriteLine();
 
-                switch (choice)
+                if (Enum.TryParse(choice, out Helpers.Enums.EnumRoom selectedOption))
                 {
-                    case "1":
-                        ExecuteCreate();
-                        break;
-                    case "2":
-                        ExecuteUpdate();
-                        break;
-                    case "3":
-                        ExecuteDelete();
-                        break;
-                    case "4":
-                        ExecuteGetAll();
-                        break;
-                    case "5":
-                        ExecuteGetById();
-                        break;
-                    case "6":
-                        ExecuteGetByCapacity();
-                        break;
-                    case "7":
-                        ExecuteGetByFloor();
-                        break;
-                    case "8":
-                        ExecuteGetByNameOrFloor();
-                        break;
-                    case "9":
-                        ExecuteSearchByName();
-                        break;
-                    case "0":
-                        Console.WriteLine("Going back...");
-                        Console.WriteLine();
-                        Console.WriteLine("Press any key to continue...");
-                        Console.ReadKey(true);
-                        Console.Clear();
-                        return;
-                    default:
-                        Console.WriteLine("Invalid choice.");
-                        Console.WriteLine();
-                        break;
-                }
+                    switch (selectedOption)
+                    {
+                        case EnumRoom.Create:
+                            ExecuteCreate();
+                            break;
+                        case EnumRoom.Update:
+                            ExecuteUpdate();
+                            break;
+                        case EnumRoom.Delete:
+                            ExecuteDelete();
+                            break;
+                        case EnumRoom.All:
+                            ExecuteGetAll();
+                            break;
+                        case EnumRoom.ById:
+                            ExecuteGetById();
+                            break;
+                        case EnumRoom.ByCapacity:
+                            ExecuteGetByCapacity();
+                            break;
+                        case EnumRoom.ByFloor:
+                            ExecuteGetByFloor();
+                            break;
+                        case EnumRoom.ByNameOrFloor:
+                            ExecuteGetByNameOrFloor();
+                            break;
+                        case EnumRoom.SearchName:
+                            ExecuteSearchByName();
+                            break;
+                        case EnumRoom.Exit:
+                            Console.WriteLine("Going back...");
+                            Console.WriteLine();
+                            Console.WriteLine("Press any key to continue...");
+                            Console.ReadKey();
+                            Console.Clear();
+                            return;
+                        default:
+                            Console.WriteLine("Invalid choice.");
+                            Console.WriteLine();
+                            break;
+                    }
 
-                Console.WriteLine("Press any key to continue...");
-                Console.ReadKey(true);
-                Console.Clear();
+                    Console.WriteLine("Press any key to continue...");
+                    Console.ReadKey();
+                    Console.Clear();
+                }
+                else
+                {
+                    Console.WriteLine("Invalid option! Press any key to try again.");
+                    Console.ReadKey();
+                    Console.Clear();
+                }
             }
         }
 

@@ -16,4 +16,4 @@ IGroupService groupService = new GroupServices(groupRepository, roomRepository);
 
 // Run only RoomController
 RoomController roomController = new RoomController(roomService, groupService);
-roomController.Run();
+roomController.RoomMenu();
