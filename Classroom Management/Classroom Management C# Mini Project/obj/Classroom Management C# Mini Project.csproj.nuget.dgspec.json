@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\toghrulama\\Desktop\\New folder\\Classroom Management\\Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj": {}
+    "C:\\Users\\toghrulama\\Desktop\\Claasroom Management system\\Classroom Management\\Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj": {}
   },
   "projects": {
-    "C:\\Users\\toghrulama\\Desktop\\New folder\\Classroom Management\\Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj": {
+    "C:\\Users\\toghrulama\\Desktop\\Claasroom Management system\\Classroom Management\\Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\toghrulama\\Desktop\\New folder\\Classroom Management\\Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj",
+        "projectUniqueName": "C:\\Users\\toghrulama\\Desktop\\Claasroom Management system\\Classroom Management\\Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj",
         "projectName": "Classroom Management C# Mini Project",
-        "projectPath": "C:\\Users\\toghrulama\\Desktop\\New folder\\Classroom Management\\Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj",
+        "projectPath": "C:\\Users\\toghrulama\\Desktop\\Claasroom Management system\\Classroom Management\\Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj",
         "packagesPath": "C:\\Users\\toghrulama\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\toghrulama\\Desktop\\New folder\\Classroom Management\\Classroom Management C# Mini Project\\obj\\",
+        "outputPath": "C:\\Users\\toghrulama\\Desktop\\Claasroom Management system\\Classroom Management\\Classroom Management C# Mini Project\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
