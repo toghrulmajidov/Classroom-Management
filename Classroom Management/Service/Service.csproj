@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Folder Include="GroupService\Interfaces\" />
+    <Folder Include="RoomService\Interfaces\" />
+  </ItemGroup>
+
 </Project>
