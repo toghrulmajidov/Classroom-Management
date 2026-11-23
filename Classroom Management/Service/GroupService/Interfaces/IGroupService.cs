@@ -13,10 +13,10 @@ namespace Service.GroupService.Interfaces
         List<Group> GetAllGroups();
         Group GetGroupById(int id);
         List<Group> GetAllGroupsbyTeacher(string teacher);
-        List<Group> GetAllGroupsbyRoomId(int groupId);
+        List<Group> GetAllGroupsbyRoomId(int roomId);
         List<Group> SearchGroupsbyName(string name);
         Room GetRoombyGroups(int groupId);
-        List<Group> GetGroupsbyRoomName(string groupName);
+        List<Group> GetGroupsbyRoomName(string roomName);
         List<Group> GetGroupsbyTeacherandRoomId(string teacher, int groupId);
     }
 }
