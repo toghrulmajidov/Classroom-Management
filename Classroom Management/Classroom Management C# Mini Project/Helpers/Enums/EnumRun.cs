@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Classroom_Management_C__Mini_Project.Helpers.Enums
 {
-    internal enum EnumRun
+    public enum EnumRun
     {
     }
 }
