@@ -12,5 +12,6 @@ namespace Repository.Repos.Interface
         void Update(T entity);
         List<T> GetAll();
         List<T> SearchCondition(Func<T, bool> func);
+        T GetById(int id);
     }
 }
