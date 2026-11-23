@@ -44,7 +44,7 @@ namespace Service.RoomService
 
         public List<Room> GetRoomsByCapacity(int cap)
         {
-            return _repo.SearchCondition(x => x.Capacity == cap || x.Capacity > cap - 2 || x.Capacity < cap + 2);
+            return _repo.SearchCondition(x => x.Capacity >= cap - 2 && x.Capacity <= cap + 2);
         }
 
         public List<Room> GetRoomsByFloor(int floor)
@@ -54,13 +54,18 @@ namespace Service.RoomService
 
         public List<Room> GetRoomsByNameOrFloor(string cond, string input)
         {
-            if (string.Equals("Name", cond.Trim(), StringComparison.OrdinalIgnoreCase))
+            var normalizedCond = cond.Trim();
+
+            if (string.Equals("Name", normalizedCond, StringComparison.OrdinalIgnoreCase))
             {
-                return _repo.SearchCondition(x => x.RoomName.Equals(input.Trim(), StringComparison.OrdinalIgnoreCase));
+                var normalizedName = input.Trim();
+                return _repo.SearchCondition(x =>
+                    x.RoomName != null &&
+                    x.RoomName.Equals(normalizedName, StringComparison.OrdinalIgnoreCase));
             }
-            else if (string.Equals("Floor", cond.Trim(), StringComparison.OrdinalIgnoreCase))
+            else if (string.Equals("Floor", normalizedCond, StringComparison.OrdinalIgnoreCase))
             {
-                bool res = int.TryParse(input, out int floor);
+                bool res = int.TryParse(input.Trim(), out int floor);
                 if (res)
                 {
                     List<Room> list = _repo.SearchCondition(x => x.Floor == floor);
@@ -69,24 +74,32 @@ namespace Service.RoomService
                 }
                 else
                 {
-                    return null;
+                    return new List<Room>();
                 }
             }
             else
             {
-                return null;
+                return new List<Room>();
             }
         }
 
         public List<Room> SearchRoomsByName(string name)
         {
-            return _repo.SearchCondition(x => x.RoomName.Contains(name.Trim(), StringComparison.OrdinalIgnoreCase));
+            var normalized = name.Trim();
+            return _repo.SearchCondition(x =>
+                x.RoomName != null &&
+                x.RoomName.Contains(normalized, StringComparison.OrdinalIgnoreCase));
         }
 
         public void UpdateRoom(Room entity)
         {
             Room room = _repo.GetById(entity.Id);
             if (room is null) throw new NotFoundException("Input not found");
+
+            room.RoomName = entity.RoomName;
+            room.Capacity = entity.Capacity;
+            room.Floor = entity.Floor;
+
             _repo.Update(room);
         }
     }
