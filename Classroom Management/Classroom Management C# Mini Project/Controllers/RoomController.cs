@@ -1,6 +1,5 @@
 ﻿using Classroom_Management_C__Mini_Project.Helpers;
 using Classroom_Management_C__Mini_Project.Helpers.Enums;
-using Classroom_Management_C__Mini_Project.Helpers.Exceptions;
 using Domain.Entity;
 using Service.GroupService.Interfaces;
 using Service.Helpers.Exceptions;
@@ -106,7 +105,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             Console.WriteLine("Enter Name:");
         Name:
             string inputName = Console.ReadLine();
-            if (string.IsNullOrWhiteSpace(inputName))
+            if (string.IsNullOrWhiteSpace(inputName) || inputName.Any(c => !char.IsLetterOrDigit(c)))
             {
                 Console.WriteLine("Invalid input. Try again:");
                 goto Name;
@@ -116,9 +115,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             Console.WriteLine("Enter Capacity:");
         Cap:
             string inputCap = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(inputCap) || !int.TryParse(inputCap, out int capacity))
+            if (string.IsNullOrWhiteSpace(inputCap) || !int.TryParse(inputCap, out int capacity) || capacity <= 0)
             {
-                Console.WriteLine("Enter a valid number:");
+                Console.WriteLine("Enter a valid and positiv number:");
                 goto Cap;
             }
 
@@ -147,7 +146,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
             catch (Exception ex)
             {
-                ShortErrorException shortEx = new ShortErrorException(ex.Message);
+                NotFoundException shortEx = new NotFoundException(ex.Message);
                 Console.WriteLine(shortEx.Message);
             }
 
@@ -174,14 +173,14 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
             catch (ArgumentOutOfRangeException)
             {
-                ShortErrorException shortEx = new ShortErrorException($"No room found with Id {roomId}.");
+                NotFoundException shortEx = new NotFoundException($"No room found with Id {roomId}.");
                 Console.WriteLine(shortEx.Message);
                 Console.WriteLine();
                 return;
             }
             catch (Exception ex)
             {
-                ShortErrorException shortEx = new ShortErrorException(ex.Message);
+                NotFoundException shortEx = new NotFoundException(ex.Message);
                 Console.WriteLine(shortEx.Message);
                 Console.WriteLine();
                 return;
@@ -244,12 +243,12 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
             catch (ArgumentOutOfRangeException)
             {
-                ShortErrorException shortEx = new ShortErrorException($"No room found with Id {roomId}.");
+                NotFoundException shortEx = new NotFoundException($"No room found with Id {roomId}.");
                 Console.WriteLine(shortEx.Message);
             }
             catch (Exception ex)
             {
-                ShortErrorException shortEx = new ShortErrorException(ex.Message);
+                NotFoundException shortEx = new NotFoundException(ex.Message);
                 Console.WriteLine(shortEx.Message);
             }
 
@@ -320,12 +319,12 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
             catch (ArgumentOutOfRangeException)
             {
-                ShortErrorException shortEx = new ShortErrorException($"No room found with Id {roomId}.");
+                NotFoundException shortEx = new NotFoundException($"No room found with Id {roomId}.");
                 Console.WriteLine(shortEx.Message);
             }
             catch (Exception ex)
             {
-                ShortErrorException shortEx = new ShortErrorException(ex.Message);
+                NotFoundException shortEx = new NotFoundException(ex.Message);
                 Console.WriteLine(shortEx.Message);
             }
 
@@ -341,7 +340,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
             catch (Exception ex)
             {
-                ShortErrorException shortEx = new ShortErrorException(ex.Message);
+                NotFoundException shortEx = new NotFoundException(ex.Message);
                 Console.WriteLine(shortEx.Message);
             }
 
@@ -375,12 +374,12 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
             catch (ArgumentOutOfRangeException)
             {
-                ShortErrorException shortEx = new ShortErrorException($"No room found with Id {roomId}.");
+                NotFoundException shortEx = new NotFoundException($"No room found with Id {roomId}.");
                 Console.WriteLine(shortEx.Message);
             }
             catch (Exception ex)
             {
-                ShortErrorException shortEx = new ShortErrorException(ex.Message);
+                NotFoundException shortEx = new NotFoundException(ex.Message);
                 Console.WriteLine(shortEx.Message);
             }
 
@@ -407,7 +406,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
             catch (Exception ex)
             {
-                ShortErrorException shortEx = new ShortErrorException(ex.Message);
+                NotFoundException shortEx = new NotFoundException(ex.Message);
                 Console.WriteLine(shortEx.Message);
             }
 
@@ -434,7 +433,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
             catch (Exception ex)
             {
-                ShortErrorException shortEx = new ShortErrorException(ex.Message);
+                NotFoundException shortEx = new NotFoundException(ex.Message);
                 Console.WriteLine(shortEx.Message);
             }
 
@@ -476,7 +475,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 }
                 catch (Exception ex)
                 {
-                    ShortErrorException shortEx = new ShortErrorException(ex.Message);
+                    NotFoundException shortEx = new NotFoundException(ex.Message);
                     Console.WriteLine(shortEx.Message);
                 }
             }
@@ -500,7 +499,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 }
                 catch (Exception ex)
                 {
-                    ShortErrorException shortEx = new ShortErrorException(ex.Message);
+                    NotFoundException shortEx = new NotFoundException(ex.Message);
                     Console.WriteLine(shortEx.Message);
                 }
             }
@@ -528,7 +527,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
             catch (Exception ex)
             {
-                ShortErrorException shortEx = new ShortErrorException(ex.Message);
+                NotFoundException shortEx = new NotFoundException(ex.Message);
                 Console.WriteLine(shortEx.Message);
             }
 

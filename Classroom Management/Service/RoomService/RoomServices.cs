@@ -12,7 +12,6 @@ namespace Service.RoomService
     public class RoomServices : IRoomService
     {
         private readonly IRoomRepository _repo;
-        private static int newId = 0;
 
         public RoomServices(IRoomRepository repo)
         {
@@ -21,7 +20,27 @@ namespace Service.RoomService
 
         public void CreateRoom(Room newRoom)
         {
-            newRoom.Id = newId++;
+            List<Room> rooms = _repo.GetAll();
+
+            bool nameExists = rooms.Any(r =>
+                !string.IsNullOrWhiteSpace(r.RoomName) &&
+                string.Equals(r.RoomName.Trim(), newRoom.RoomName.Trim(), StringComparison.OrdinalIgnoreCase));
+
+            if (nameExists)
+            {
+                throw new NotFoundException($"Room with name '{newRoom.RoomName.Trim()}' already exists.");
+            }
+
+            int nextId = 0;
+            foreach (var item in rooms)
+            {
+                if (item.Id >= nextId)
+                {
+                    nextId = item.Id + 1;
+                }
+            }
+
+            newRoom.Id = nextId;
             _repo.Create(newRoom);
         }
 
@@ -29,7 +48,15 @@ namespace Service.RoomService
         {
             Room room = _repo.GetById(id);
             if (room is null) throw new NotFoundException("Input Not Found");
+
             _repo.Delete(room);
+
+            List<Room> rooms = _repo.GetAll();
+            for (int i = 0; i < rooms.Count; i++)
+            {
+                rooms[i].Id = i;
+                _repo.Update(rooms[i]);
+            }
         }
 
         public List<Room> GetAllRooms()
@@ -91,16 +118,21 @@ namespace Service.RoomService
                 x.RoomName.Contains(normalized, StringComparison.OrdinalIgnoreCase));
         }
 
-        public void UpdateRoom(Room entity)
+        public void UpdateRoom(Room updatedRoom)
         {
-            Room room = _repo.GetById(entity.Id);
-            if (room is null) throw new NotFoundException("Input not found");
+            List<Room> rooms = _repo.GetAll();
 
-            room.RoomName = entity.RoomName;
-            room.Capacity = entity.Capacity;
-            room.Floor = entity.Floor;
+            bool nameExists = rooms.Any(r =>
+                r.Id != updatedRoom.Id &&
+                !string.IsNullOrWhiteSpace(r.RoomName) &&
+                string.Equals(r.RoomName.Trim(), updatedRoom.RoomName.Trim(), StringComparison.OrdinalIgnoreCase));
 
-            _repo.Update(room);
+            if (nameExists)
+            {
+                throw new NotFoundException($"Room with name '{updatedRoom.RoomName.Trim()}' already exists.");
+            }
+
+            _repo.Update(updatedRoom);
         }
     }
 }
