@@ -4,6 +4,7 @@ using Service.Helpers.Exceptions;
 using Service.RoomService.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Xml.Linq;
 
@@ -12,6 +13,7 @@ namespace Service.RoomService
     public class RoomServices : IRoomService
     {
         private readonly IRoomRepository _repo;
+        private static int _idCounter = 0;
 
         public RoomServices(IRoomRepository repo)
         {
@@ -31,16 +33,7 @@ namespace Service.RoomService
                 throw new NotFoundException($"Room with name '{newRoom.RoomName.Trim()}' already exists.");
             }
 
-            int nextId = 0;
-            foreach (var item in rooms)
-            {
-                if (item.Id >= nextId)
-                {
-                    nextId = item.Id + 1;
-                }
-            }
-
-            newRoom.Id = nextId;
+            newRoom.Id = _idCounter++;
             _repo.Create(newRoom);
         }
 
@@ -50,13 +43,6 @@ namespace Service.RoomService
             if (room is null) throw new NotFoundException("Input Not Found");
 
             _repo.Delete(room);
-
-            List<Room> rooms = _repo.GetAll();
-            for (int i = 0; i < rooms.Count; i++)
-            {
-                rooms[i].Id = i;
-                _repo.Update(rooms[i]);
-            }
         }
 
         public List<Room> GetAllRooms()

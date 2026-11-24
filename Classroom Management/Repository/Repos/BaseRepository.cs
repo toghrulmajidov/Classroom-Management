@@ -31,12 +31,16 @@ namespace Repository.Repos
 
         public void Update(T entity)
         {
-            AppDbContext<T>.datas[entity.Id] = entity;
+            int index = AppDbContext<T>.datas.FindIndex(x => x.Id == entity.Id);
+            if (index != -1)
+            {
+                AppDbContext<T>.datas[index] = entity;
+            }
         }
 
         public T GetById(int id)
         {
-            return AppDbContext<T>.datas[id];
+            return AppDbContext<T>.datas.FirstOrDefault(x => x.Id == id);
         }
     }
 }
