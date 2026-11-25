@@ -125,13 +125,10 @@ namespace Service.GroupService
             return groupsInRoom;
         }
 
-        public List<Group> GetGroupsbyRoomName(string roomName)
+        public List<Group> GetGroupsbyRoomName()
         {
-            var normalized = roomName.Trim();
-            return _groupRepo.SearchCondition(x =>
-                x.GroupRoom != null &&
-                x.GroupRoom.RoomName != null &&
-                x.GroupRoom.RoomName.Equals(normalized, StringComparison.OrdinalIgnoreCase));
+            var groups = _groupRepo.GetAll(); 
+            return groups?.ToList() ?? new List<Group>();
         }
 
         public List<Group> GetGroupsbyTeacherandRoomId(string teacher, int roomId)
