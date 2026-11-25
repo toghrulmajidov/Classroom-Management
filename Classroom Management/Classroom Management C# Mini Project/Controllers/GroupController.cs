@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
+
 namespace Classroom_Management_C__Mini_Project.Controllers
 {
     public class GroupController
@@ -28,6 +29,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 Console.WriteLine("2. Update Group");
                 Console.WriteLine("3. Delete Group");
                 Console.WriteLine("4. Get All Groups");
+                Console.WriteLine("5. Get Group by Id");
+                Console.WriteLine("6. Get Groups by Teacher");
                 Console.WriteLine("0. Back");
                 Console.Write("Select an option: ");
 
@@ -47,6 +50,12 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                         break;
                     case "4":
                         ExecuteGetAll();
+                        break;
+                    case "5":
+                        ExecuteGetGroupById();
+                        break;
+                    case "6":
+                        ExecuteGetAllGroupsbyTeacher();
                         break;
                     case "0":
                         return;
@@ -265,12 +274,101 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         private void ExecuteGetGroupById()
         {
+            Console.WriteLine("Enter Group Id:");
+        Id:
+            string strId = Console.ReadLine().Trim();
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId))
+            {
+                Console.WriteLine("Enter a valid number:");
+                goto Id;
+            }
 
+            Console.WriteLine();
+
+            Group existingGroup;
+            try
+            {
+                existingGroup = _groupService.GetGroupById(groupId);
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                NotFoundException shortEx = new NotFoundException($"No group found with Id {groupId}.");
+                Console.WriteLine(shortEx.Message);
+                Console.WriteLine();
+                return;
+            }
+            catch (Exception ex)
+            {
+                NotFoundException shortEx = new NotFoundException(ex.Message);
+                Console.WriteLine(shortEx.Message);
+                Console.WriteLine();
+                return;
+            }
+
+            if (existingGroup is null)
+            {
+                Console.WriteLine($"No group found with Id {groupId}.");
+                Console.WriteLine();
+                return;
+            }
+
+            PrintGroup(existingGroup);
+            Console.WriteLine();
         }
 
         private void ExecuteGetAllGroupsbyTeacher()
         {
+            var teachers = _groupService.GetAllGroups();
+            Console.WriteLine($"Teachers:");
+            Console.WriteLine();
+            foreach (var item in teachers)
+            {
+                var dupl = item.Teacher;
+                
+                Console.Write($"{item.Teacher} | ");
+            }
 
+
+            Console.WriteLine();
+            Console.WriteLine("Enter Teacher Name:");
+        Tc:
+            string inputTeacher = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(inputTeacher) || inputTeacher.Any(c => !char.IsLetterOrDigit(c)))
+            {
+                Console.WriteLine("Invalid input. Try again:");
+                goto Tc;
+            }
+
+            List<Group> existingGroup;
+            Console.WriteLine();
+            try
+            {
+                existingGroup = _groupService.GetAllGroupsbyTeacher(inputTeacher);
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                NotFoundException shortEx = new NotFoundException($"No group found with Teacher {inputTeacher}.");
+                Console.WriteLine(shortEx.Message);
+                Console.WriteLine();
+                return;
+            }
+            catch (Exception ex)
+            {
+                NotFoundException shortEx = new NotFoundException(ex.Message);
+                Console.WriteLine(shortEx.Message);
+                Console.WriteLine();
+                return;
+            }
+
+            if (existingGroup.Count == 0)
+            {
+                Console.WriteLine($"No group found with Teacher {inputTeacher}.");
+                Console.WriteLine();
+                return;
+            }
+
+            PrintGroups(existingGroup);
+            Console.WriteLine();
         }
 
         private void ExecuteGetAllGroupsbyRoomId()
