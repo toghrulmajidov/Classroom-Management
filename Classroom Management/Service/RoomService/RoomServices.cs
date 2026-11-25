@@ -12,17 +12,17 @@ namespace Service.RoomService
 {
     public class RoomServices : IRoomService
     {
-        private readonly IRoomRepository _repo;
+        private readonly IRoomRepository _roomRepo;
         private static int _idCounter = 0;
 
         public RoomServices(IRoomRepository repo)
         {
-            _repo = repo;
+            _roomRepo = repo;
         }
 
         public void CreateRoom(Room newRoom)
         {
-            List<Room> rooms = _repo.GetAll();
+            List<Room> rooms = _roomRepo.GetAll();
 
             bool nameExists = rooms.Any(r =>
                 !string.IsNullOrWhiteSpace(r.RoomName) &&
@@ -34,35 +34,35 @@ namespace Service.RoomService
             }
 
             newRoom.Id = _idCounter++;
-            _repo.Create(newRoom);
+            _roomRepo.Create(newRoom);
         }
 
         public void DeleteRoom(int id)
         {
-            Room room = _repo.GetById(id);
+            Room room = _roomRepo.GetById(id);
             if (room is null) throw new NotFoundException("Input Not Found");
 
-            _repo.Delete(room);
+            _roomRepo.Delete(room);
         }
 
         public List<Room> GetAllRooms()
         {
-            return _repo.GetAll();
+            return _roomRepo.GetAll();
         }
 
         public Room GetRoomById(int id)
         {
-            return _repo.GetById(id);
+            return _roomRepo.GetById(id);
         }
 
         public List<Room> GetRoomsByCapacity(int cap)
         {
-            return _repo.SearchCondition(x => x.Capacity >= cap - 2 && x.Capacity <= cap + 2);
+            return _roomRepo.SearchCondition(x => x.Capacity >= cap - 2 && x.Capacity <= cap + 2);
         }
 
         public List<Room> GetRoomsByFloor(int floor)
         {
-            return _repo.SearchCondition(x => x.Floor == floor);
+            return _roomRepo.SearchCondition(x => x.Floor == floor);
         }
 
         public List<Room> GetRoomsByNameOrFloor(string cond, string input)
@@ -72,7 +72,7 @@ namespace Service.RoomService
             if (string.Equals("Name", normalizedCond, StringComparison.OrdinalIgnoreCase))
             {
                 var normalizedName = input.Trim();
-                return _repo.SearchCondition(x =>
+                return _roomRepo.SearchCondition(x =>
                     x.RoomName != null &&
                     x.RoomName.Contains(normalizedName, StringComparison.OrdinalIgnoreCase));
             }
@@ -81,7 +81,7 @@ namespace Service.RoomService
                 bool res = int.TryParse(input.Trim(), out int floor);
                 if (res)
                 {
-                    List<Room> list = _repo.SearchCondition(x => x.Floor == floor);
+                    List<Room> list = _roomRepo.SearchCondition(x => x.Floor == floor);
                     if (list is null) throw new NotFoundException("Input Not Found");
                     return list;
                 }
@@ -99,14 +99,14 @@ namespace Service.RoomService
         public List<Room> SearchRoomsByName(string name)
         {
             var normalized = name.Trim();
-            return _repo.SearchCondition(x =>
+            return _roomRepo.SearchCondition(x =>
                 x.RoomName != null &&
                 x.RoomName.Contains(normalized, StringComparison.OrdinalIgnoreCase));
         }
 
         public void UpdateRoom(Room updatedRoom)
         {
-            List<Room> rooms = _repo.GetAll();
+            List<Room> rooms = _roomRepo.GetAll();
 
             bool nameExists = rooms.Any(r =>
                 r.Id != updatedRoom.Id &&
@@ -118,7 +118,7 @@ namespace Service.RoomService
                 throw new NotFoundException($"Room with name '{updatedRoom.RoomName.Trim()}' already exists.");
             }
 
-            _repo.Update(updatedRoom);
+            _roomRepo.Update(updatedRoom);
         }
     }
 }

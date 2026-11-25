@@ -1,4 +1,5 @@
 ﻿using Domain.Entity;
+using Repository.Repos;
 using Repository.Repos.Interface;
 using Service.GroupService.Interfaces;
 using Service.Helpers.Exceptions;
@@ -11,13 +12,13 @@ namespace Service.GroupService
 {
     public class GroupServices : IGroupService
     {
-        private readonly IGroupRepository _repo;
+        private readonly IGroupRepository _groupRepo;
         private readonly IRoomRepository _specificRoomRepo;
         private static int newId = 0;
 
         public GroupServices(IGroupRepository repo, IRoomRepository specificRoomRepo)
         {
-            _repo = repo;
+            _groupRepo = repo;
             _specificRoomRepo = specificRoomRepo;
         }
 
@@ -29,20 +30,20 @@ namespace Service.GroupService
 
             newGroup.Id = newId++;
             newGroup.GroupRoom = room;
-            _repo.Create(newGroup);
+            _groupRepo.Create(newGroup);
         }
 
         public void DeleteGroup(int id)
         {
-            Group group = _repo.GetById(id);
+            Group group = _groupRepo.GetById(id);
             if (group is null) 
                 throw new NotFoundException("Input Not Found");
-            _repo.Delete(group);
+            _groupRepo.Delete(group);
         }
 
         public void UpdateGroup(Group entity)
         {
-            Group group = _repo.GetById(entity.Id);
+            Group group = _groupRepo.GetById(entity.Id);
             if (group is null)
                 throw new NotFoundException("Input not found");
 
@@ -55,30 +56,34 @@ namespace Service.GroupService
             group.RoomId = entity.RoomId;
             group.GroupRoom = room;
 
-            _repo.Update(group);
+            _groupRepo.Update(group);
         }
 
         public List<Group> GetAllGroups()
         {
-            return _repo.GetAll();
+            return _groupRepo.GetAll();
         }
 
         public Group GetGroupById(int id)
         {
-            return _repo.GetById(id);
+            return _groupRepo.GetById(id);
         }
 
         public List<Group> GetAllGroupsbyTeacher(string teacher)
         {
             var normalized = teacher.Trim();
-            return _repo.SearchCondition(x =>
+            return _groupRepo.SearchCondition(x =>
                 x.Teacher != null &&
                 x.Teacher.Equals(normalized, StringComparison.OrdinalIgnoreCase));
         }
 
         public List<Group> GetAllGroupsbyRoomId(int roomId)
         {
-            var groups = _repo.SearchCondition(x => x.RoomId == roomId);
+            var blRoom = _specificRoomRepo.GetById(roomId);
+            if(blRoom is null)
+                throw new NotFoundException($"Room with room id {roomId} not found.");
+
+            var groups = _groupRepo.SearchCondition(x => x.RoomId == roomId);
 
             if (groups == null || groups.Count == 0)
                 throw new NotFoundException($"Groups with room id {roomId} not found.");
@@ -89,28 +94,41 @@ namespace Service.GroupService
         public List<Group> SearchGroupsbyName(string name)
         {
             var normalized = name.Trim();
-            return _repo.SearchCondition(x =>
+            return _groupRepo.SearchCondition(x =>
                 x.GroupName != null &&
                 x.GroupName.Contains(normalized, StringComparison.OrdinalIgnoreCase));
         }
 
-        public Room GetRoombyGroups(int groupId)
+        public List<Group> GetRoomWithGroups(int roomId)
         {
-            var groupSelect = _repo.GetById(groupId);
-            if (groupSelect == null)
-                throw new NotFoundException($"Group with id {groupId} not found.");
+            if (roomId < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(roomId), "Room Id must be greater than zero.");
+            }
 
-            var room = _specificRoomRepo.GetById(groupSelect.RoomId);
-            if (room == null)
-                throw new NotFoundException($"Room with id {groupSelect.RoomId} not found.");
+            Room room = _specificRoomRepo.GetById(roomId); 
+            if (room is null)
+            {
+                throw new NotFoundException($"No Room found with Id {roomId}.");
+            }
 
-            return room;
+            List<Group> allGroups = _groupRepo.GetAll(); 
+            if (allGroups is null || allGroups.Count == 0)
+            {
+                return new List<Group>();
+            }
+
+            List<Group> groupsInRoom = allGroups
+                .Where(g => g.RoomId == roomId)
+                .ToList();
+
+            return groupsInRoom;
         }
 
         public List<Group> GetGroupsbyRoomName(string roomName)
         {
             var normalized = roomName.Trim();
-            return _repo.SearchCondition(x =>
+            return _groupRepo.SearchCondition(x =>
                 x.GroupRoom != null &&
                 x.GroupRoom.RoomName != null &&
                 x.GroupRoom.RoomName.Equals(normalized, StringComparison.OrdinalIgnoreCase));
@@ -119,7 +137,7 @@ namespace Service.GroupService
         public List<Group> GetGroupsbyTeacherandRoomId(string teacher, int roomId)
         {
             var normalized = teacher.Trim();
-            return _repo.SearchCondition(x =>
+            return _groupRepo.SearchCondition(x =>
                 x.Teacher != null &&
                 x.Teacher.Equals(normalized, StringComparison.OrdinalIgnoreCase) &&
                 x.RoomId == roomId);
