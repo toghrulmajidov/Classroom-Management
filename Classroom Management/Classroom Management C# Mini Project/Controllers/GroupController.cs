@@ -1,4 +1,5 @@
-﻿using Domain.Entity;
+﻿using Classroom_Management_C__Mini_Project.Helpers.Enums;
+using Domain.Entity;
 using Service.GroupService.Interfaces;
 using Service.Helpers.Exceptions;
 using Service.RoomService.Interfaces;
@@ -41,53 +42,55 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
                 string choice = Console.ReadLine()?.Trim();
                 Console.WriteLine();
-
-                switch (choice)
+                if (Enum.TryParse(choice, out EnumGroup selectedOption))
                 {
-                    case "1":
-                        ExecuteCreate();
-                        break;
-                    case "2":
-                        ExecuteUpdate();
-                        break;
-                    case "3":
-                        ExecuteDelete();
-                        break;
-                    case "4":
-                        ExecuteGetAll();
-                        break;
-                    case "5":
-                        ExecuteGetGroupById();
-                        break;
-                    case "6":
-                        ExecuteGetAllGroupsbyTeacher();
-                        break;
-                    case "7":
-                        ExecuteGetAllGroupsbyRoomId();
-                        break;
-                    case "8":
-                        ExecuteSearchGroupsbyName();
-                        break;
-                    case "9":
-                        ExecuteGetRoomWithGroups();
-                        break;
-                    case "10":
-                        ExecuteGetGroupsbyRoomName();
-                        break;
-                    case "11":
-                        ExecuteGetGroupsbyTeacherandRoomId();
-                        break;
-                    case "0":
-                        return;
-                    default:
-                        Console.WriteLine("Invalid option. Try again.");
-                        Console.WriteLine();
-                        break;
-                }
+                    switch (selectedOption)
+                    {
+                        case EnumGroup.Create:
+                            ExecuteCreate();
+                            break;
+                        case EnumGroup.Update:
+                            ExecuteUpdate();
+                            break;
+                        case EnumGroup.Delete:
+                            ExecuteDelete();
+                            break;
+                        case EnumGroup.GetAll:
+                            ExecuteGetAll();
+                            break;
+                        case EnumGroup.ById:
+                            ExecuteGetGroupById();
+                            break;
+                        case EnumGroup.ByTeacher:
+                            ExecuteGetAllGroupsbyTeacher();
+                            break;
+                        case EnumGroup.ByRoomId:
+                            ExecuteGetAllGroupsbyRoomId();
+                            break;
+                        case EnumGroup.ByName:
+                            ExecuteSearchGroupsbyName();
+                            break;
+                        case EnumGroup.RoomWithGroups:
+                            ExecuteGetRoomWithGroups();
+                            break;
+                        case EnumGroup.GroupsByRoomName:
+                            ExecuteGetGroupsbyRoomName();
+                            break;
+                        case EnumGroup.GroupsByTeacherAndRoomId:
+                            ExecuteGetGroupsbyTeacherandRoomId();
+                            break;
+                        case EnumGroup.Exit:
+                            return;
+                        default:
+                            Console.WriteLine("Invalid option. Try again.");
+                            Console.WriteLine();
+                            break;
+                    }
 
-                Console.WriteLine("Press any key to continue...");
-                Console.ReadKey();
-                Console.Clear();
+                    Console.WriteLine("Press any key to continue...");
+                    Console.ReadKey();
+                    Console.Clear();
+                }
             }
         }
 
