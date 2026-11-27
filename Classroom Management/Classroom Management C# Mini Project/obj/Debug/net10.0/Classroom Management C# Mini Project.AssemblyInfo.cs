@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Classroom Management C# Mini Project")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+aaf3d7bd7083548a2d40f892b7dc963559bd6891")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+421ffbc1ecd0cf9cfe118442b1ae4a3e8e9a6af2")]
 [assembly: System.Reflection.AssemblyProductAttribute("Classroom Management C# Mini Project")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Classroom Management C# Mini Project")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

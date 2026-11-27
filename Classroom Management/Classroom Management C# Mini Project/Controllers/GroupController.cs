@@ -21,7 +21,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             _groupService = groupService;
         }
 
-        public void RoomMenu()
+        public void GroupMenu()
         {
             while (true)
             {
