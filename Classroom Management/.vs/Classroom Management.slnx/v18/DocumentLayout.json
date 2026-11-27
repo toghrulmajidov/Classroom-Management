@@ -7,16 +7,12 @@
       "RelativeMoniker": "D:0:0:{D4D1EB0A-0567-8816-6388-6DC2B2A31A28}|Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj|solutionrelative:classroom management c# mini project\\controllers\\runcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{D4D1EB0A-0567-8816-6388-6DC2B2A31A28}|Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj|c:\\users\\toghrulama\\desktop\\c-mini-project-classroom-management\\classroom management\\classroom management c# mini project\\controllers\\groupcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{D4D1EB0A-0567-8816-6388-6DC2B2A31A28}|Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj|solutionrelative:classroom management c# mini project\\controllers\\groupcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{D4D1EB0A-0567-8816-6388-6DC2B2A31A28}|Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj|c:\\users\\toghrulama\\desktop\\c-mini-project-classroom-management\\classroom management\\classroom management c# mini project\\controllers\\roomcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{D4D1EB0A-0567-8816-6388-6DC2B2A31A28}|Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj|solutionrelative:classroom management c# mini project\\controllers\\roomcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{D4D1EB0A-0567-8816-6388-6DC2B2A31A28}|Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj|c:\\users\\toghrulama\\desktop\\c-mini-project-classroom-management\\classroom management\\classroom management c# mini project\\helpers\\enums\\enumgroup.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{D4D1EB0A-0567-8816-6388-6DC2B2A31A28}|Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj|solutionrelative:classroom management c# mini project\\helpers\\enums\\enumgroup.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{D4D1EB0A-0567-8816-6388-6DC2B2A31A28}|Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj|c:\\users\\toghrulama\\desktop\\c-mini-project-classroom-management\\classroom management\\classroom management c# mini project\\helpers\\enums\\enumrun.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D4D1EB0A-0567-8816-6388-6DC2B2A31A28}|Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj|solutionrelative:classroom management c# mini project\\helpers\\enums\\enumrun.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -26,45 +22,32 @@
       "DocumentGroups": [
         {
           "DockedWidth": 229,
-          "SelectedChildIndex": 3,
+          "SelectedChildIndex": 2,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "GroupController.cs",
-              "DocumentMoniker": "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Classroom Management C# Mini Project\\Controllers\\GroupController.cs",
-              "RelativeDocumentMoniker": "Classroom Management C# Mini Project\\Controllers\\GroupController.cs",
-              "ToolTip": "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Classroom Management C# Mini Project\\Controllers\\GroupController.cs",
-              "RelativeToolTip": "Classroom Management C# Mini Project\\Controllers\\GroupController.cs",
-              "ViewState": "AgIAABEAAAAAAAAAAAA9wBcAAAAVAAAAAAAAAA==",
+              "DocumentIndex": 2,
+              "Title": "EnumRun.cs",
+              "DocumentMoniker": "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Classroom Management C# Mini Project\\Helpers\\Enums\\EnumRun.cs",
+              "RelativeDocumentMoniker": "Classroom Management C# Mini Project\\Helpers\\Enums\\EnumRun.cs",
+              "ToolTip": "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Classroom Management C# Mini Project\\Helpers\\Enums\\EnumRun.cs",
+              "RelativeToolTip": "Classroom Management C# Mini Project\\Helpers\\Enums\\EnumRun.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAUAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-27T08:10:40.353Z",
+              "WhenOpened": "2026-11-27T08:20:36.656Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 1,
               "Title": "RoomController.cs",
               "DocumentMoniker": "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Classroom Management C# Mini Project\\Controllers\\RoomController.cs",
               "RelativeDocumentMoniker": "Classroom Management C# Mini Project\\Controllers\\RoomController.cs",
               "ToolTip": "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Classroom Management C# Mini Project\\Controllers\\RoomController.cs",
               "RelativeToolTip": "Classroom Management C# Mini Project\\Controllers\\RoomController.cs",
-              "ViewState": "AgIAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAACIAAAAAAAAAAAAiwDEAAAAtAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-27T08:03:23.847Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "EnumGroup.cs",
-              "DocumentMoniker": "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Classroom Management C# Mini Project\\Helpers\\Enums\\EnumGroup.cs",
-              "RelativeDocumentMoniker": "Classroom Management C# Mini Project\\Helpers\\Enums\\EnumGroup.cs",
-              "ToolTip": "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Classroom Management C# Mini Project\\Helpers\\Enums\\EnumGroup.cs",
-              "RelativeToolTip": "Classroom Management C# Mini Project\\Helpers\\Enums\\EnumGroup.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-27T08:03:21.663Z",
               "EditorCaption": ""
             },
             {
@@ -75,7 +58,7 @@
               "RelativeDocumentMoniker": "Classroom Management C# Mini Project\\Controllers\\RunController.cs",
               "ToolTip": "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Classroom Management C# Mini Project\\Controllers\\RunController.cs",
               "RelativeToolTip": "Classroom Management C# Mini Project\\Controllers\\RunController.cs",
-              "ViewState": "AgIAAAQAAAAAAAAAAAAIwBUAAAAlAAAAAAAAAA==",
+              "ViewState": "AgIAACgAAAAAAAAAAAAYwDoAAAAVAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-26T06:10:41.067Z",
               "EditorCaption": ""

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Classroom_Management_C__Mini_Project.Helpers.Enums;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -30,23 +31,38 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 string choice = Console.ReadLine().Trim();
                 Console.WriteLine();
 
-                switch (choice)
+                if (Enum.TryParse(choice, out Helpers.Enums.EnumRun selectedOption))
                 {
-                    case "1":
-                        _roomController.RoomMenu();
-                        break;
-                    case "2":
-                        _groupController.GroupMenu();
-                        break;
-                    case "3":
-                        ShowInstructions();
-                        break;
-                    case "0":
-                        Console.WriteLine("Exiting application. Goodbye!");
-                        return;
-                    default:
-                        Console.Write("Invalid option. Try again: ");
-                        goto Option;
+
+                    switch (selectedOption)
+                    {
+                        case EnumRun.Room:
+                            Console.Clear();
+                            _roomController.RoomMenu();
+                            break;
+                        case EnumRun.Group:
+                            Console.Clear();
+                            _groupController.GroupMenu();
+                            break;
+                        case EnumRun.Instructions:
+                            ShowInstructions();
+                            Console.WriteLine("Press any key to continue...");
+                            Console.ReadKey();
+                            Console.Clear();
+                            break;
+                        case EnumRun.Exit:
+                            Console.WriteLine("Exiting application. Goodbye!");
+                            return;
+                        default:
+                            Console.Write("Invalid option. Try again: ");
+                            goto Option;
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("Invalid option! Press any key to try again.");
+                    Console.ReadKey();
+                    Console.Clear();
                 }
             }
         }

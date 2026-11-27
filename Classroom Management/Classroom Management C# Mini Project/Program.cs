@@ -6,26 +6,18 @@ using Service.GroupService.Interfaces;
 using Service.RoomService;
 using Service.RoomService.Interfaces;
 
-//Initialize repositories 
+// Initialize repositories
 IRoomRepository roomRepository = new RoomRepository();
 IGroupRepository groupRepository = new GroupRepository();
 
-//Initialize services
+// Initialize services
 IRoomService roomService = new RoomServices(roomRepository);
 IGroupService groupService = new GroupServices(groupRepository, roomRepository);
 
-//Run only RoomController
+// Initialize controllers
 RoomController roomController = new RoomController(roomService, groupService);
-roomController.RoomMenu();
+GroupController groupController = new GroupController(groupService, roomService);
+RunController mainController = new RunController(roomController, groupController);
 
-// Initialize repositories
-IRoomRepository _roomRepository = new RoomRepository();
-IGroupRepository _groupRepository = new GroupRepository();
-
-// Initialize services
-IRoomService _roomService = new RoomServices(_roomRepository);
-IGroupService _groupService = new GroupServices(_groupRepository, _roomRepository);
-
-// Run only GroupController
-GroupController groupController = new GroupController(_groupService, _roomService);
-groupController.RoomMenu();
+// Run main menu
+mainController.RunMenu();

@@ -80,6 +80,11 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                             ExecuteGetGroupsbyTeacherandRoomId();
                             break;
                         case EnumGroup.Exit:
+                            Console.WriteLine("Going back...");
+                            Console.WriteLine();
+                            Console.WriteLine("Press any key to continue...");
+                            Console.ReadKey();
+                            Console.Clear();
                             return;
                         default:
                             Console.WriteLine("Invalid option. Try again.");
@@ -88,6 +93,12 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                     }
 
                     Console.WriteLine("Press any key to continue...");
+                    Console.ReadKey();
+                    Console.Clear();
+                }
+                else
+                {
+                    Console.WriteLine("Invalid option! Press any key to try again.");
                     Console.ReadKey();
                     Console.Clear();
                 }
