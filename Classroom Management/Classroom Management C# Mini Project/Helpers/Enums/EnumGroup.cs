@@ -6,5 +6,17 @@ namespace Classroom_Management_C__Mini_Project.Helpers.Enums
 {
     public enum EnumGroup
     {
+        Exit,
+        Create,
+        Update,
+        Delete,
+        GetAll,
+        ById,
+        ByTeacher,
+        ByRoomId,
+        ByName,
+        RoomWithGroups,
+        GroupsByRoomName,
+        GroupsByTeacherAndRoomId
     }
 }

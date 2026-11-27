@@ -9,11 +9,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Service\Service.csproj" />
+    <Compile Remove="Helpers\Exceptions\**" />
+    <EmbeddedResource Remove="Helpers\Exceptions\**" />
+    <None Remove="Helpers\Exceptions\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Helpers\Exceptions\" />
+    <ProjectReference Include="..\Service\Service.csproj" />
   </ItemGroup>
 
 </Project>

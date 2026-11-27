@@ -11,3 +11,16 @@ C:\Users\HP\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Dom
 C:\Users\HP\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.pdb
 C:\Users\HP\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\ref\Domain.dll
 C:\Users\HP\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.csproj.Up2Date
+C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\bin\Debug\net10.0\Domain.deps.json
+C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\bin\Debug\net10.0\Domain.dll
+C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\bin\Debug\net10.0\Domain.pdb
+C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.AssemblyInfoInputs.cache
+C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.AssemblyInfo.cs
+C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.csproj.CoreCompileInputs.cache
+C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.sourcelink.json
+C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.dll
+C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\refint\Domain.dll
+C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.pdb
+C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\ref\Domain.dll
+C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.csproj.Up2Date
