@@ -34,7 +34,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 Console.WriteLine("6. Get Groups by Teacher");
                 Console.WriteLine("7. Get Groups by Room Id");
                 Console.WriteLine("8. Search Groups by Name");
-                Console.WriteLine("9. Get Groups with Room Id");
+                Console.WriteLine("9. Get Groups with Rooms");
                 Console.WriteLine("10. Get Groups and Room Names");
                 Console.WriteLine("11. Get Groups by Teacher and Room");
                 Console.WriteLine("0. Back");
@@ -132,6 +132,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             string inputId = Console.ReadLine().Trim();
             if (string.IsNullOrWhiteSpace(inputId) || !int.TryParse(inputId, out int roomId) || roomId < 0)
             {
+                Console.WriteLine();
                 Console.WriteLine("Enter a valid and positiv number:");
                 goto Id;
             }

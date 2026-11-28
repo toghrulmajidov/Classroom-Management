@@ -117,7 +117,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             string inputCap = Console.ReadLine().Trim();
             if (string.IsNullOrWhiteSpace(inputCap) || !int.TryParse(inputCap, out int capacity) || capacity <= 0)
             {
-                Console.WriteLine("Enter a valid and positiv number:");
+                Console.WriteLine("Enter a valid and positive number:");
                 goto Cap;
             }
 
@@ -442,66 +442,50 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         private void ExecuteGetByNameOrFloor()
         {
-            Console.WriteLine("Choose option (Name or Floor):");
-        Cond:
-            string cond = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(cond) ||
-                (!string.Equals(cond, "Name", StringComparison.OrdinalIgnoreCase) &&
-                 !string.Equals(cond, "Floor", StringComparison.OrdinalIgnoreCase)))
+            Console.WriteLine("Enter Room Name (letters only) or Floor (digits only):");
+        Input:
+            string input = Console.ReadLine()?.Trim();
+
+            if (string.IsNullOrWhiteSpace(input))
             {
-                Console.WriteLine("That is not one of the options. Enter 'Name' or 'Floor':");
-                goto Cond;
+                Console.WriteLine("Input cannot be empty. Enter letters for Name or digits for Floor:");
+                goto Input;
+            }
+
+            bool isAllDigits = input.All(char.IsDigit);
+            bool isAllLetters = input.All(char.IsLetter);
+
+            if (!isAllDigits && !isAllLetters)
+            {
+                Console.WriteLine("Invalid symbol/character. Enter only letters for Name or only digits for Floor:");
+                goto Input;
             }
 
             Console.WriteLine();
 
-            if (string.Equals(cond, "Name", StringComparison.OrdinalIgnoreCase))
+            try
             {
-                Console.WriteLine("Enter Name (no digits allowed):");
-            NameInput:
-                string roomName = Console.ReadLine().Trim();
-                if (string.IsNullOrWhiteSpace(roomName) || roomName.Any(char.IsDigit))
+                if (isAllDigits)
                 {
-                    Console.WriteLine("Enter a valid name without digits:");
-                    goto NameInput;
-                }
+                    if (!int.TryParse(input, out int floor))
+                    {
+                        Console.WriteLine("Invalid floor number. Try again:");
+                        goto Input;
+                    }
 
-                Console.WriteLine();
-
-                try
-                {
-                    List<Room> rooms = _roomService.GetRoomsByNameOrFloor("Name", roomName);
-                    PrintRooms(rooms, $"No rooms found with name '{roomName}'.");
-                }
-                catch (Exception ex)
-                {
-                    NotFoundException shortEx = new NotFoundException(ex.Message);
-                    Console.WriteLine(shortEx.Message);
-                }
-            }
-            else
-            {
-                Console.WriteLine("Enter Floor (number only):");
-            FloorInput:
-                string floorText = Console.ReadLine().Trim();
-                if (string.IsNullOrWhiteSpace(floorText) || !int.TryParse(floorText, out int floor))
-                {
-                    Console.WriteLine("Enter a valid number for floor:");
-                    goto FloorInput;
-                }
-
-                Console.WriteLine();
-
-                try
-                {
                     List<Room> rooms = _roomService.GetRoomsByNameOrFloor("Floor", floor.ToString());
                     PrintRooms(rooms, $"No rooms found on floor {floor}.");
                 }
-                catch (Exception ex)
+                else
                 {
-                    NotFoundException shortEx = new NotFoundException(ex.Message);
-                    Console.WriteLine(shortEx.Message);
+                    List<Room> rooms = _roomService.GetRoomsByNameOrFloor("Name", input);
+                    PrintRooms(rooms, $"No rooms found with name '{input}'.");
                 }
+            }
+            catch (Exception ex)
+            {
+                NotFoundException shortEx = new NotFoundException(ex.Message);
+                Console.WriteLine(shortEx.Message);
             }
 
             Console.WriteLine();
