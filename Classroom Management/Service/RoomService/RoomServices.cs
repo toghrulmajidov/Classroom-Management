@@ -5,8 +5,6 @@ using Service.RoomService.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Xml.Linq;
 
 namespace Service.RoomService
 {
@@ -17,107 +15,183 @@ namespace Service.RoomService
 
         public RoomServices(IRoomRepository repo)
         {
-            _roomRepo = repo;
+            _roomRepo = repo ?? throw new ArgumentNullException(nameof(repo));
         }
 
         public void CreateRoom(Room newRoom)
         {
-            List<Room> rooms = _roomRepo.GetAll();
+            if (newRoom is null)
+            {
+                throw new ArgumentNullException(nameof(newRoom));
+            }
+
+            if (string.IsNullOrWhiteSpace(newRoom.RoomName))
+            {
+                throw new ArgumentException("Room name cannot be empty.", nameof(newRoom));
+            }
+
+            string normalizedName = newRoom.RoomName.Trim();
+            List<Room> rooms = _roomRepo.GetAll() ?? new List<Room>();
 
             bool nameExists = rooms.Any(r =>
+                r != null &&
                 !string.IsNullOrWhiteSpace(r.RoomName) &&
-                string.Equals(r.RoomName.Trim(), newRoom.RoomName.Trim(), StringComparison.OrdinalIgnoreCase));
+                string.Equals(r.RoomName.Trim(), normalizedName, StringComparison.OrdinalIgnoreCase));
 
             if (nameExists)
             {
-                throw new NotFoundException($"Room with name '{newRoom.RoomName.Trim()}' already exists.");
+                throw new NotFoundException($"Room with name '{normalizedName}' already exists.");
             }
 
+            newRoom.RoomName = normalizedName;
             newRoom.Id = _idCounter++;
             _roomRepo.Create(newRoom);
         }
 
         public void DeleteRoom(int id)
         {
+            if (id < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(id), "Room Id cannot be negative.");
+            }
+
             Room room = _roomRepo.GetById(id);
-            if (room is null) throw new NotFoundException("Input Not Found");
+            if (room is null)
+            {
+                throw new NotFoundException($"No room found with Id {id}.");
+            }
 
             _roomRepo.Delete(room);
         }
 
         public List<Room> GetAllRooms()
         {
-            return _roomRepo.GetAll();
+            return _roomRepo.GetAll() ?? new List<Room>();
         }
 
         public Room GetRoomById(int id)
         {
+            if (id < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(id), "Room Id cannot be negative.");
+            }
+
             return _roomRepo.GetById(id);
         }
 
         public List<Room> GetRoomsByCapacity(int cap)
         {
-            return _roomRepo.SearchCondition(x => x.Capacity >= cap - 2 && x.Capacity <= cap + 2);
+            if (cap <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(cap), "Capacity must be greater than zero.");
+            }
+
+            return _roomRepo.SearchCondition(x =>
+                x != null &&
+                x.Capacity >= cap - 2 &&
+                x.Capacity <= cap + 2) ?? new List<Room>();
         }
 
         public List<Room> GetRoomsByFloor(int floor)
         {
-            return _roomRepo.SearchCondition(x => x.Floor == floor);
+            return _roomRepo.SearchCondition(x =>
+                x != null &&
+                x.Floor == floor) ?? new List<Room>();
         }
 
         public List<Room> GetRoomsByNameOrFloor(string cond, string input)
         {
-            var normalizedCond = cond.Trim();
-
-            if (string.Equals("Name", normalizedCond, StringComparison.OrdinalIgnoreCase))
-            {
-                var normalizedName = input.Trim();
-                return _roomRepo.SearchCondition(x =>
-                    x.RoomName != null &&
-                    x.RoomName.Contains(normalizedName, StringComparison.OrdinalIgnoreCase));
-            }
-            else if (string.Equals("Floor", normalizedCond, StringComparison.OrdinalIgnoreCase))
-            {
-                bool res = int.TryParse(input.Trim(), out int floor);
-                if (res)
-                {
-                    List<Room> list = _roomRepo.SearchCondition(x => x.Floor == floor);
-                    if (list is null) throw new NotFoundException("Input Not Found");
-                    return list;
-                }
-                else
-                {
-                    return new List<Room>();
-                }
-            }
-            else
+            if (string.IsNullOrWhiteSpace(cond) || string.IsNullOrWhiteSpace(input))
             {
                 return new List<Room>();
             }
+
+            string normalizedCond = cond.Trim();
+            string normalizedInput = input.Trim();
+
+            if (string.Equals("Name", normalizedCond, StringComparison.OrdinalIgnoreCase))
+            {
+                return _roomRepo.SearchCondition(x =>
+                    x != null &&
+                    x.RoomName != null &&
+                    x.RoomName.Trim().Contains(normalizedInput, StringComparison.OrdinalIgnoreCase)) ?? new List<Room>();
+            }
+
+            if (string.Equals("Floor", normalizedCond, StringComparison.OrdinalIgnoreCase))
+            {
+                if (int.TryParse(normalizedInput, out int floor))
+                {
+                    List<Room> list = _roomRepo.SearchCondition(x =>
+                        x != null &&
+                        x.Floor == floor);
+
+                    if (list is null)
+                    {
+                        throw new NotFoundException("Input Not Found");
+                    }
+
+                    return list;
+                }
+
+                return new List<Room>();
+            }
+
+            return new List<Room>();
         }
 
         public List<Room> SearchRoomsByName(string name)
         {
-            var normalized = name.Trim();
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return new List<Room>();
+            }
+
+            string normalized = name.Trim();
+
             return _roomRepo.SearchCondition(x =>
+                x != null &&
                 x.RoomName != null &&
-                x.RoomName.Contains(normalized, StringComparison.OrdinalIgnoreCase));
+                x.RoomName.Trim().Contains(normalized, StringComparison.OrdinalIgnoreCase)) ?? new List<Room>();
         }
 
         public void UpdateRoom(Room updatedRoom)
         {
-            List<Room> rooms = _roomRepo.GetAll();
+            if (updatedRoom is null)
+            {
+                throw new ArgumentNullException(nameof(updatedRoom));
+            }
+
+            if (updatedRoom.Id < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(updatedRoom.Id), "Room Id cannot be negative.");
+            }
+
+            Room existingRoom = _roomRepo.GetById(updatedRoom.Id);
+            if (existingRoom is null)
+            {
+                throw new NotFoundException($"No room found with Id {updatedRoom.Id}.");
+            }
+
+            if (string.IsNullOrWhiteSpace(updatedRoom.RoomName))
+            {
+                throw new ArgumentException("Room name cannot be empty.", nameof(updatedRoom));
+            }
+
+            string normalizedName = updatedRoom.RoomName.Trim();
+            List<Room> rooms = _roomRepo.GetAll() ?? new List<Room>();
 
             bool nameExists = rooms.Any(r =>
+                r != null &&
                 r.Id != updatedRoom.Id &&
                 !string.IsNullOrWhiteSpace(r.RoomName) &&
-                string.Equals(r.RoomName.Trim(), updatedRoom.RoomName.Trim(), StringComparison.OrdinalIgnoreCase));
+                string.Equals(r.RoomName.Trim(), normalizedName, StringComparison.OrdinalIgnoreCase));
 
             if (nameExists)
             {
-                throw new NotFoundException($"Room with name '{updatedRoom.RoomName.Trim()}' already exists.");
+                throw new NotFoundException($"Room with name '{normalizedName}' already exists.");
             }
 
+            updatedRoom.RoomName = normalizedName;
             _roomRepo.Update(updatedRoom);
         }
     }

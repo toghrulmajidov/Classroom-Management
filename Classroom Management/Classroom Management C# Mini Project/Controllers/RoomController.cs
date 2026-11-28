@@ -40,7 +40,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 Console.WriteLine();
                 Console.Write("Choice: ");
 
-                string choice = Console.ReadLine().Trim();
+                string choice = Console.ReadLine()?.Trim();
                 Console.WriteLine();
 
                 if (Enum.TryParse(choice, out Helpers.Enums.EnumRoom selectedOption))
@@ -104,8 +104,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             Console.WriteLine("Enter Name:");
         Name:
-            string inputName = Console.ReadLine();
-            if (string.IsNullOrWhiteSpace(inputName) || inputName.Any(c => !char.IsLetterOrDigit(c)))
+            string inputName = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(inputName) || inputName.Any(c => !char.IsLetterOrDigit(c) && c != ' ' && c != '-'))
             {
                 Console.WriteLine("Invalid input. Try again:");
                 goto Name;
@@ -114,7 +114,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             Console.WriteLine();
             Console.WriteLine("Enter Capacity:");
         Cap:
-            string inputCap = Console.ReadLine().Trim();
+            string inputCap = Console.ReadLine()?.Trim();
             if (string.IsNullOrWhiteSpace(inputCap) || !int.TryParse(inputCap, out int capacity) || capacity <= 0)
             {
                 Console.WriteLine("Enter a valid and positive number:");
@@ -124,7 +124,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             Console.WriteLine();
             Console.WriteLine("Enter Floor:");
         Fl:
-            string inputFloor = Console.ReadLine().Trim();
+            string inputFloor = Console.ReadLine()?.Trim();
             if (string.IsNullOrWhiteSpace(inputFloor) || !int.TryParse(inputFloor, out int floor))
             {
                 Console.WriteLine("Enter a valid number:");
@@ -137,7 +137,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             {
                 _roomService.CreateRoom(new Room
                 {
-                    RoomName = inputName.Trim(),
+                    RoomName = inputName,
                     Capacity = capacity,
                     Floor = floor
                 });
@@ -157,10 +157,10 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             Console.WriteLine("Enter Room Id:");
         Id:
-            string strId = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId))
+            string strId = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId < 0)
             {
-                Console.WriteLine("Enter a valid number:");
+                Console.WriteLine("Enter a valid number (0 or greater):");
                 goto Id;
             }
 
@@ -171,10 +171,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             {
                 existingRoom = _roomService.GetRoomById(roomId);
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No room found with Id {roomId}.");
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
                 Console.WriteLine();
                 return;
             }
@@ -194,28 +193,42 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
 
             Console.WriteLine($"Enter Name (press enter to keep '{existingRoom.RoomName}'):");
-            string inputName = Console.ReadLine();
-            string finalName = string.IsNullOrWhiteSpace(inputName) ? existingRoom.RoomName : inputName.Trim();
+        NameInput:
+            string inputName = Console.ReadLine()?.Trim();
+            string finalName;
+            if (string.IsNullOrWhiteSpace(inputName))
+            {
+                finalName = existingRoom.RoomName;
+            }
+            else if (inputName.Any(c => !char.IsLetterOrDigit(c) && c != ' ' && c != '-'))
+            {
+                Console.WriteLine("Invalid input. Try again:");
+                goto NameInput;
+            }
+            else
+            {
+                finalName = inputName;
+            }
 
             Console.WriteLine();
             Console.WriteLine($"Enter Capacity (press enter to keep '{existingRoom.Capacity}'):");
         Cap:
-            string inputCap = Console.ReadLine().Trim();
+            string inputCap = Console.ReadLine()?.Trim();
             int finalCapacity;
             if (string.IsNullOrWhiteSpace(inputCap))
             {
                 finalCapacity = existingRoom.Capacity;
             }
-            else if (!int.TryParse(inputCap, out finalCapacity))
+            else if (!int.TryParse(inputCap, out finalCapacity) || finalCapacity <= 0)
             {
-                Console.WriteLine("Enter a number or press enter to keep:");
+                Console.WriteLine("Enter a positive number or press enter to keep:");
                 goto Cap;
             }
 
             Console.WriteLine();
             Console.WriteLine($"Enter Floor (press enter to keep '{existingRoom.Floor}'):");
         Fl:
-            string inputFloor = Console.ReadLine().Trim();
+            string inputFloor = Console.ReadLine()?.Trim();
             int finalFloor;
             if (string.IsNullOrWhiteSpace(inputFloor))
             {
@@ -241,10 +254,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
                 Console.WriteLine("Room updated.");
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No room found with Id {roomId}.");
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
             }
             catch (Exception ex)
             {
@@ -259,10 +271,10 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             Console.WriteLine("Enter Room Id to delete:");
         Id:
-            string strId = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId))
+            string strId = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId < 0)
             {
-                Console.WriteLine("Enter a valid number:");
+                Console.WriteLine("Enter a valid number (0 or greater):");
                 goto Id;
             }
 
@@ -286,7 +298,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                     Console.WriteLine("Continue? (y/n):");
 
                 Choice:
-                    string choice = Console.ReadLine().Trim().ToLower();
+                    string choice = Console.ReadLine()?.Trim().ToLower();
                     Console.WriteLine();
 
                     if (choice == "y" || choice == "yes")
@@ -317,10 +329,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                     Console.WriteLine("Room deleted.");
                 }
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No room found with Id {roomId}.");
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
             }
             catch (Exception ex)
             {
@@ -351,10 +362,10 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             Console.WriteLine("Enter Room Id:");
         Id:
-            string strId = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId))
+            string strId = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId < 0)
             {
-                Console.WriteLine("Enter a valid number:");
+                Console.WriteLine("Enter a valid number (0 or greater):");
                 goto Id;
             }
 
@@ -372,10 +383,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
                 PrintRoom(room);
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No room found with Id {roomId}.");
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
             }
             catch (Exception ex)
             {
@@ -390,10 +400,10 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             Console.WriteLine("Enter Capacity:");
         Cap:
-            string inputCap = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(inputCap) || !int.TryParse(inputCap, out int capacity))
+            string inputCap = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(inputCap) || !int.TryParse(inputCap, out int capacity) || capacity <= 0)
             {
-                Console.WriteLine("Enter a valid number:");
+                Console.WriteLine("Enter a valid and positive number:");
                 goto Cap;
             }
 
@@ -417,7 +427,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             Console.WriteLine("Enter Floor:");
         Fl:
-            string inputFloor = Console.ReadLine().Trim();
+            string inputFloor = Console.ReadLine()?.Trim();
             if (string.IsNullOrWhiteSpace(inputFloor) || !int.TryParse(inputFloor, out int floor))
             {
                 Console.WriteLine("Enter a valid number:");
@@ -495,8 +505,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             Console.WriteLine("Enter Room Name:");
         Name:
-            string name = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(name))
+            string name = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(name) || name.Any(c => !char.IsLetterOrDigit(c) && c != ' ' && c != '-'))
             {
                 Console.WriteLine("Invalid input. Try again:");
                 goto Name;
@@ -534,6 +544,11 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         private static void PrintRoom(Room room)
         {
+            if (room is null)
+            {
+                return;
+            }
+
             Console.WriteLine($"Id: {room.Id} | Name: {room.RoomName} | Capacity: {room.Capacity} | Floor: {room.Floor}");
         }
     }

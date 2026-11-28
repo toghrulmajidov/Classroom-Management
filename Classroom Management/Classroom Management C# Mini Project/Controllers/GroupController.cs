@@ -5,8 +5,8 @@ using Service.Helpers.Exceptions;
 using Service.RoomService.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
-
 
 namespace Classroom_Management_C__Mini_Project.Controllers
 {
@@ -109,8 +109,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             Console.WriteLine("Enter Name:");
         Name:
-            string inputName = Console.ReadLine();
-            if (string.IsNullOrWhiteSpace(inputName) || inputName.Any(c => !char.IsLetterOrDigit(c)))
+            string inputName = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(inputName) || inputName.Any(c => !char.IsLetterOrDigit(c) && c != ' ' && c != '-'))
             {
                 Console.WriteLine("Invalid input. Try again:");
                 goto Name;
@@ -119,8 +119,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             Console.WriteLine();
             Console.WriteLine("Enter Teacher Name:");
         Tc:
-            string inputTeacher = Console.ReadLine();
-            if (string.IsNullOrWhiteSpace(inputTeacher) || inputTeacher.Any(c => !char.IsLetterOrDigit(c)))
+            string inputTeacher = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(inputTeacher) || inputTeacher.Any(c => !char.IsLetterOrDigit(c) && c != ' '))
             {
                 Console.WriteLine("Invalid input. Try again:");
                 goto Tc;
@@ -129,11 +129,11 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             Console.WriteLine();
             Console.WriteLine("Enter Room Id:");
         Id:
-            string inputId = Console.ReadLine().Trim();
+            string inputId = Console.ReadLine()?.Trim();
             if (string.IsNullOrWhiteSpace(inputId) || !int.TryParse(inputId, out int roomId) || roomId < 0)
             {
                 Console.WriteLine();
-                Console.WriteLine("Enter a valid and positiv number:");
+                Console.WriteLine("Enter a valid number (0 or greater):");
                 goto Id;
             }
 
@@ -145,7 +145,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 {
                     GroupName = inputName,
                     Teacher = inputTeacher,
-                    Id = roomId
+                    RoomId = roomId
                 });
 
                 Console.WriteLine("Group created.");
@@ -163,10 +163,10 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             Console.WriteLine("Enter Group Id to delete:");
         Id:
-            string strId = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId))
+            string strId = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId) || groupId < 0)
             {
-                Console.WriteLine("Enter a valid number:");
+                Console.WriteLine("Enter a valid number (0 or greater):");
                 goto Id;
             }
 
@@ -177,15 +177,17 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 _groupService.DeleteGroup(groupId);
                 Console.WriteLine("Group deleted.");
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No group found with Id {groupId}.");
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
+            }
+            catch (NotFoundException ex)
+            {
+                Console.WriteLine(ex.Message);
             }
             catch (Exception ex)
             {
-                NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
             }
 
             Console.WriteLine();
@@ -195,10 +197,10 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             Console.WriteLine("Enter Group Id:");
         Id:
-            string strId = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId))
+            string strId = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId) || groupId < 0)
             {
-                Console.WriteLine("Enter a valid number:");
+                Console.WriteLine("Enter a valid number (0 or greater):");
                 goto Id;
             }
 
@@ -209,17 +211,21 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             {
                 existingGroup = _groupService.GetGroupById(groupId);
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No group found with Id {groupId}.");
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
+                Console.WriteLine();
+                return;
+            }
+            catch (NotFoundException ex)
+            {
+                Console.WriteLine(ex.Message);
                 Console.WriteLine();
                 return;
             }
             catch (Exception ex)
             {
-                NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
                 Console.WriteLine();
                 return;
             }
@@ -232,32 +238,60 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
 
             Console.WriteLine($"Enter Name (press enter to keep '{existingGroup.GroupName}'):");
-            string inputName = Console.ReadLine();
-            string finalName = string.IsNullOrWhiteSpace(inputName) ? existingGroup.GroupName : inputName.Trim();
+        NameInput:
+            string inputName = Console.ReadLine()?.Trim();
+            string finalName;
+            if (string.IsNullOrWhiteSpace(inputName))
+            {
+                finalName = existingGroup.GroupName;
+            }
+            else if (inputName.Any(c => !char.IsLetterOrDigit(c) && c != ' ' && c != '-'))
+            {
+                Console.WriteLine("Invalid input. Try again:");
+                goto NameInput;
+            }
+            else
+            {
+                finalName = inputName;
+            }
             Console.WriteLine();
 
             Console.WriteLine($"Enter Teacher (press enter to keep '{existingGroup.Teacher}'):");
-            string inputTeacher = Console.ReadLine();
-            string finalTeacher = string.IsNullOrWhiteSpace(inputTeacher) ? existingGroup.Teacher : inputTeacher.Trim();
+        TeacherInput:
+            string inputTeacher = Console.ReadLine()?.Trim();
+            string finalTeacher;
+            if (string.IsNullOrWhiteSpace(inputTeacher))
+            {
+                finalTeacher = existingGroup.Teacher;
+            }
+            else if (inputTeacher.Any(c => !char.IsLetterOrDigit(c) && c != ' '))
+            {
+                Console.WriteLine("Invalid input. Try again:");
+                goto TeacherInput;
+            }
+            else
+            {
+                finalTeacher = inputTeacher;
+            }
             Console.WriteLine();
 
             int currentRoomId = existingGroup.RoomId;
             Console.WriteLine($"Enter Room Id (press enter to keep '{currentRoomId}'):");
         RoomId:
-            string inputRoomId = Console.ReadLine();
+            string inputRoomId = Console.ReadLine()?.Trim();
             int finalRoomId;
 
             if (string.IsNullOrWhiteSpace(inputRoomId))
             {
                 finalRoomId = currentRoomId;
             }
-            else if (int.TryParse(inputRoomId.Trim(), out int parsedRoomId))
+            else if (int.TryParse(inputRoomId, out int parsedRoomId) && parsedRoomId >= 0)
             {
                 finalRoomId = parsedRoomId;
             }
             else
             {
-                Console.WriteLine("Enter a valid number:");
+                Console.WriteLine("Enter a valid number (0 or greater):");
                 goto RoomId;
             }
             Console.WriteLine();
@@ -275,15 +309,17 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 _groupService.UpdateGroup(updatedGroup);
                 Console.WriteLine("Group updated.");
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No group found with Id {groupId}.");
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
+            }
+            catch (NotFoundException ex)
+            {
+                Console.WriteLine(ex.Message);
             }
             catch (Exception ex)
             {
-                NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
             }
 
             Console.WriteLine();
@@ -315,10 +351,10 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             Console.WriteLine("Enter Group Id:");
         Id:
-            string strId = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId))
+            string strId = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId) || groupId < 0)
             {
-                Console.WriteLine("Enter a valid number:");
+                Console.WriteLine("Enter a valid number (0 or greater):");
                 goto Id;
             }
 
@@ -329,17 +365,21 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             {
                 existingGroup = _groupService.GetGroupById(groupId);
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No group found with Id {groupId}.");
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
+                Console.WriteLine();
+                return;
+            }
+            catch (NotFoundException ex)
+            {
+                Console.WriteLine(ex.Message);
                 Console.WriteLine();
                 return;
             }
             catch (Exception ex)
             {
-                NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
                 Console.WriteLine();
                 return;
             }
@@ -390,8 +430,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             Console.WriteLine();
             Console.WriteLine("Enter Teacher Name:");
         Tc:
-            string inputTeacher = Console.ReadLine();
-            if (string.IsNullOrWhiteSpace(inputTeacher) || inputTeacher.Any(c => !char.IsLetterOrDigit(c)))
+            string inputTeacher = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(inputTeacher) || inputTeacher.Any(c => !char.IsLetterOrDigit(c) && c != ' '))
             {
                 Console.WriteLine("Invalid input. Try again:");
                 goto Tc;
@@ -403,22 +443,26 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             {
                 existingGroup = _groupService.GetAllGroupsbyTeacher(inputTeacher);
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No group found with Teacher {inputTeacher}.");
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
+                Console.WriteLine();
+                return;
+            }
+            catch (NotFoundException ex)
+            {
+                Console.WriteLine(ex.Message);
                 Console.WriteLine();
                 return;
             }
             catch (Exception ex)
             {
-                NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
                 Console.WriteLine();
                 return;
             }
 
-            if (existingGroup.Count == 0)
+            if (existingGroup is null || existingGroup.Count == 0)
             {
                 Console.WriteLine($"No group found with Teacher {inputTeacher}.");
                 Console.WriteLine();
@@ -435,10 +479,10 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             Console.WriteLine("Enter Room Id:");
         Id:
-            string strId = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId))
+            string strId = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId < 0)
             {
-                Console.WriteLine("Enter a valid number:");
+                Console.WriteLine("Enter a valid number (0 or greater):");
                 goto Id;
             }
 
@@ -449,22 +493,26 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             {
                 existingGroups = _groupService.GetAllGroupsbyRoomId(roomId);
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No Room found with Id {roomId}.");
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
+                Console.WriteLine();
+                return;
+            }
+            catch (NotFoundException ex)
+            {
+                Console.WriteLine(ex.Message);
                 Console.WriteLine();
                 return;
             }
             catch (Exception ex)
             {
-                NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
                 Console.WriteLine();
                 return;
             }
 
-            if (existingGroups.Count == 0)
+            if (existingGroups is null || existingGroups.Count == 0)
             {
                 Console.WriteLine($"No Groups found with Room Id {roomId}.");
                 Console.WriteLine();
@@ -481,8 +529,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             Console.WriteLine("Enter Name:");
         Name:
-            string inputName = Console.ReadLine();
-            if (string.IsNullOrWhiteSpace(inputName) || inputName.Any(c => !char.IsLetterOrDigit(c)))
+            string inputName = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(inputName) || inputName.Any(c => !char.IsLetterOrDigit(c) && c != ' ' && c != '-'))
             {
                 Console.WriteLine("Invalid input. Try again:");
                 goto Name;
@@ -495,10 +543,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             {
                 existingGroups = _groupService.SearchGroupsbyName(inputName);
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No group found with Name {inputName}.");
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
                 Console.WriteLine();
                 return;
             }
@@ -531,9 +578,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             Console.WriteLine("Enter Room Id:");
         RoomId:
             string strRoomId = Console.ReadLine()?.Trim();
-            if (string.IsNullOrWhiteSpace(strRoomId) || !int.TryParse(strRoomId, out int roomId))
+            if (string.IsNullOrWhiteSpace(strRoomId) || !int.TryParse(strRoomId, out int roomId) || roomId < 0)
             {
-                Console.WriteLine("Enter a valid number:");
+                Console.WriteLine("Enter a valid number (0 or greater):");
                 goto RoomId;
             }
 
@@ -544,7 +591,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
             try
             {
-                room = _roomService.GetRoomById(roomId); 
+                room = _roomService.GetRoomById(roomId);
                 if (room is null)
                 {
                     Console.WriteLine($"No Rooms found with Id {roomId}.");
@@ -552,12 +599,11 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                     return;
                 }
 
-                groups = _groupService.GetRoomWithGroups(roomId); 
+                groups = _groupService.GetRoomWithGroups(roomId);
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No Room found with Id {roomId}.");
-                Console.WriteLine(shortEx.Message);
+                Console.WriteLine(ex.Message);
                 Console.WriteLine();
                 return;
             }
@@ -574,7 +620,6 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 return;
             }
 
-           
             Console.WriteLine($"Groups in {room.RoomName}:");
             Console.WriteLine();
 
@@ -619,7 +664,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
 
             Console.WriteLine();
-        }            
+        }
 
         private void ExecuteGetGroupsbyTeacherandRoomId()
         {
@@ -638,7 +683,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             string strRoomId = Console.ReadLine()?.Trim();
             if (string.IsNullOrWhiteSpace(strRoomId) || !int.TryParse(strRoomId, out int roomId) || roomId < 0)
             {
-                Console.WriteLine("Enter a valid number greater than zero:");
+                Console.WriteLine("Enter a valid number (0 or greater):");
                 goto RoomId;
             }
 
@@ -679,7 +724,6 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             Console.WriteLine();
         }
 
-
         private void PrintGroups(List<Group> groups)
         {
             foreach (Group group in groups)
@@ -695,10 +739,11 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 return;
             }
 
-            string roomInfo = group.GroupRoom is not null ? $"{group.GroupRoom.RoomName} (Id: {group.GroupRoom.Id})" : $"RoomId: {group.RoomId}";
+            string roomInfo = group.GroupRoom is not null
+                ? $"{group.GroupRoom.RoomName} (Id: {group.GroupRoom.Id})"
+                : $"RoomId: {group.RoomId}";
 
             Console.WriteLine($"Id: {group.Id} | Name: {group.GroupName} | Teacher: {group.Teacher} | {roomInfo}");
-
         }
     }
 }
