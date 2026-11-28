@@ -1,7 +1,7 @@
-﻿using Classroom_Management_C__Mini_Project.Helpers.Enums;
+﻿using Classroom_Management_C__Mini_Project.Helpers;
+using Classroom_Management_C__Mini_Project.Helpers.Enums;
+using Spectre.Console;
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Classroom_Management_C__Mini_Project.Controllers
 {
@@ -20,20 +20,30 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             while (true)
             {
-                Console.WriteLine("=== Classroom Management System ===");
-                Console.WriteLine("1. Room Menu");
-                Console.WriteLine("2. Group Menu");
-                Console.WriteLine("3. Instructions");
-                Console.WriteLine("0. Exit");
-                Console.WriteLine("Select an Option:");
+                Console.Clear();
+                ConsoleUI.WriteHeader("CLASSROOM MANAGEMENT SYSTEM");
 
-            Option:
-                string choice = Console.ReadLine().Trim();
-                Console.WriteLine();
+                var menuTable = new Table()
+                    .Border(TableBorder.Rounded)
+                    .BorderColor(Color.Grey)
+                    .HideHeaders();
 
-                if (Enum.TryParse(choice, out Helpers.Enums.EnumRun selectedOption))
+                menuTable.AddColumn("Option");
+                menuTable.AddColumn("Description");
+
+                menuTable.AddRow("[yellow]1[/]", "[cyan]Room Menu[/]");
+                menuTable.AddRow("[yellow]2[/]", "[cyan]Group Menu[/]");
+                menuTable.AddRow("[yellow]3[/]", "[cyan]Instructions[/]");
+                menuTable.AddRow("[red]0[/]", "Exit");
+
+                ConsoleUI.WriteWidget(menuTable);
+                ConsoleUI.WriteLine();
+
+                string choice = ConsoleUI.Ask("Select an Option: ");
+                ConsoleUI.WriteLine();
+
+                if (Enum.TryParse(choice, out EnumRun selectedOption))
                 {
-
                     switch (selectedOption)
                     {
                         case EnumRun.Room:
@@ -46,37 +56,41 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                             break;
                         case EnumRun.Instructions:
                             ShowInstructions();
-                            Console.WriteLine("Press any key to continue...");
-                            Console.ReadKey();
-                            Console.Clear();
+                            ConsoleUI.Pause();
                             break;
                         case EnumRun.Exit:
-                            Console.WriteLine("Exiting application. Goodbye!");
+                            ConsoleUI.WriteLine("[green]Exiting application. Goodbye![/]");
                             return;
                         default:
-                            Console.Write("Invalid option. Try again: ");
-                            goto Option;
+                            ConsoleUI.Pause("[red]Invalid option![/] [grey]Press any key to try again.[/]");
+                            break;
                     }
                 }
                 else
                 {
-                    Console.WriteLine("Invalid option! Press any key to try again.");
-                    Console.ReadKey();
-                    Console.Clear();
+                    ConsoleUI.Pause("[red]Invalid option![/] [grey]Press any key to try again.[/]");
                 }
             }
         }
 
         private void ShowInstructions()
         {
-            Console.WriteLine("=== System Instructions ===");
-            Console.WriteLine("1. Create a Room first in 'Room Menu' before assigning it to a Group.");
-            Console.WriteLine("2. Use 'Group Menu' to create, update, delete, or search groups.");
-            Console.WriteLine("3. When updating a record, press Enter to keep the existing value.");
-            Console.WriteLine("4. Use the search options to filter groups by Teacher, Room Id, Name, or both.");
-            Console.WriteLine("5. Deleting a Group removes only the group and keeps the assigned Room intact.");
-            Console.WriteLine("6. Enter '0' in any submenu to return to the Main Menu.");
-            Console.WriteLine();
+            string instructionsText =
+                "[yellow]1.[/] Create a Room first in [cyan]'Room Menu'[/] before assigning it to a Group.\n" +
+                "[yellow]2.[/] Use [cyan]'Group Menu'[/] to create, update, delete, or search groups.\n" +
+                "[yellow]3.[/] When updating a record, press [green]Enter[/] to keep the existing value.\n" +
+                "[yellow]4.[/] Use the search options to filter groups by Teacher, Room Id, Name, or both.\n" +
+                "[yellow]5.[/] Deleting a Group removes only the group and keeps the assigned Room intact.\n" +
+                "[yellow]6.[/] Enter [yellow]'0'[/] in any submenu to return to the Main Menu.";
+
+            var panel = new Panel(instructionsText)
+                .Header("[bold cyan]System Instructions[/]")
+                .Border(BoxBorder.Rounded)
+                .BorderColor(Color.Cyan1)
+                .Padding(2, 1);
+
+            ConsoleUI.WriteWidget(panel);
+            ConsoleUI.WriteLine();
         }
     }
 }

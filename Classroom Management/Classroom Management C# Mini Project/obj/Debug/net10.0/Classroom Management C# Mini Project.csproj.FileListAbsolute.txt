@@ -44,3 +44,5 @@ C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Manage
 C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\Classroom Management C# Mini Project.pdb
 C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\Classroom Management C# Mini Project.genruntimeconfig.cache
 C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\ref\Classroom Management C# Mini Project.dll
+C:\Users\HP\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Spectre.Console.dll
+C:\Users\HP\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Spectre.Console.Ansi.dll
