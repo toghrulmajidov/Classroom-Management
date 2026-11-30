@@ -151,6 +151,11 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 });
 
                 ConsoleUI.WriteSuccess("Room created successfully!");
+                ConsoleUI.WriteLine();
+
+                var allRooms = _roomService.GetAllRooms();
+                int? createdId = allRooms?.LastOrDefault()?.Id;
+                PrintRooms(allRooms, "No rooms found.", highlightId: createdId);
             }
             catch (Exception ex)
             {
@@ -257,6 +262,10 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 });
 
                 ConsoleUI.WriteSuccess("Room updated successfully!");
+                ConsoleUI.WriteLine();
+
+                var allRooms = _roomService.GetAllRooms();
+                PrintRooms(allRooms, "No rooms found.", highlightId: roomId);
             }
             catch (ArgumentOutOfRangeException ex)
             {
@@ -322,6 +331,11 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
                         _roomService.DeleteRoom(roomId);
                         ConsoleUI.WriteSuccess("Room and assigned group(s) deleted!");
+                        ConsoleUI.WriteLine();
+
+                        var remainingRooms = _roomService.GetAllRooms();
+                        PrintRooms(remainingRooms, "No rooms left.");
+                    
                     }
                     else if (choice == "n" || choice == "no")
                     {
@@ -339,6 +353,10 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 {
                     _roomService.DeleteRoom(roomId);
                     ConsoleUI.WriteSuccess("Room deleted successfully!");
+                    ConsoleUI.WriteLine();
+
+                    var remainingRooms = _roomService.GetAllRooms();
+                    PrintRooms(remainingRooms, "No rooms left.");
                 }
             }
             catch (ArgumentOutOfRangeException ex)
@@ -542,7 +560,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             ConsoleUI.WriteLine();
         }
 
-        private static void PrintRooms(List<Room> rooms, string emptyMessage)
+        private static void PrintRooms(List<Room> rooms, string emptyMessage, int? highlightId = null)
         {
             if (rooms is null || rooms.Count == 0)
             {
@@ -563,21 +581,35 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             {
                 if (room is null) continue;
 
-                table.AddRow(
-                    $"[yellow]{room.Id}[/]",
-                    $"[cyan]{Markup.Escape(room.RoomName)}[/]",
-                    room.Capacity.ToString(),
-                    room.Floor.ToString()
-                );
+                bool isHighlighted = highlightId.HasValue && room.Id == highlightId.Value;
+
+                if (isHighlighted)
+                {
+                    table.AddRow(
+                        $"[bold green]★ {room.Id}[/]",
+                        $"[bold green]{Markup.Escape(room.RoomName)}[/]",
+                        $"[bold green]{room.Capacity}[/]",
+                        $"[bold green]{room.Floor}[/]"
+                    );
+                }
+                else
+                {
+                    table.AddRow(
+                        $"[yellow]{room.Id}[/]",
+                        $"[cyan]{Markup.Escape(room.RoomName)}[/]",
+                        room.Capacity.ToString(),
+                        room.Floor.ToString()
+                    );
+                }
             }
 
             ConsoleUI.WriteWidget(table);
         }
 
-        private static void PrintRoom(Room room)
+        private static void PrintRoom(Room room, int? highlightId = null)
         {
             if (room is null) return;
-            PrintRooms(new List<Room> { room }, string.Empty);
+            PrintRooms(new List<Room> { room }, string.Empty, highlightId);
         }
     }
 }

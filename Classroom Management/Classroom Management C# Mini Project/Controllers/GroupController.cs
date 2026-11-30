@@ -123,7 +123,35 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         private void ExecuteCreate()
         {
-            ConsoleUI.WriteHeader("CREATE GROUP");
+            ConsoleUI.WriteHeader("CREATE GROUP", showCancelHint: true);
+
+            List<Room> availableRooms = null;
+            try
+            {
+                availableRooms = _roomService.GetAllRooms();
+            }
+            catch (NotFoundException)
+            {
+            }
+
+            if (availableRooms is null || availableRooms.Count == 0)
+            {
+                var warningPanel = new Panel(
+                    "[yellow]No rooms exist in the system yet![/]\n" +
+                    "[grey]Please return to the Main Menu (press 0) and create a Room in '1. Room Menu' first.[/]")
+                    .Header("[bold red]Action Required[/]")
+                    .Border(BoxBorder.Rounded)
+                    .BorderColor(Color.Yellow)
+                    .Padding(2, 1);
+
+                ConsoleUI.WriteWidget(warningPanel);
+                ConsoleUI.WriteLine();
+                return;
+            }
+
+            ConsoleUI.WriteLine("[bold yellow]Available Rooms:[/]");
+            PrintAvailableRooms(availableRooms);
+            ConsoleUI.WriteLine();
 
         Name:
             string inputName = ConsoleUI.Ask("Enter Group Name: ");
@@ -144,7 +172,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             ConsoleUI.WriteLine();
 
         Id:
-            string inputId = ConsoleUI.Ask("Enter Room Id: ");
+            string inputId = ConsoleUI.Ask("Enter Room Id from the table above: ");
             if (string.IsNullOrWhiteSpace(inputId) || !int.TryParse(inputId, out int roomId) || roomId < 0)
             {
                 ConsoleUI.WriteError("Enter a valid number (0 or greater).");
@@ -162,6 +190,14 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 });
 
                 ConsoleUI.WriteSuccess("Group created successfully!");
+                ConsoleUI.WriteLine();
+
+                var allGroups = _groupService.GetAllGroups();
+                int? createdId = allGroups?.LastOrDefault()?.Id;
+                if (allGroups != null && allGroups.Count > 0)
+                {
+                    PrintGroups(allGroups, highlightId: createdId);
+                }
             }
             catch (Exception ex)
             {
@@ -189,6 +225,22 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             {
                 _groupService.DeleteGroup(groupId);
                 ConsoleUI.WriteSuccess("Group deleted successfully!");
+                try
+                {
+                    var remainingGroups = _groupService.GetAllGroups();
+                    if (remainingGroups != null && remainingGroups.Count > 0)
+                    {
+                        PrintGroups(remainingGroups);
+                    }
+                    else
+                    {
+                        ConsoleUI.WriteLine("[grey]No groups left.[/]");
+                    }
+                }
+                catch (NotFoundException)
+                {
+                    ConsoleUI.WriteLine("[grey]No groups left.[/]");
+                }
             }
             catch (Exception ex)
             {
@@ -298,6 +350,13 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
                 _groupService.UpdateGroup(updatedGroup);
                 ConsoleUI.WriteSuccess("Group updated successfully!");
+                ConsoleUI.WriteLine();
+
+                var allGroups = _groupService.GetAllGroups();
+                if (allGroups != null && allGroups.Count > 0)
+                {
+                    PrintGroups(allGroups, highlightId: groupId);
+                }
             }
             catch (Exception ex)
             {
@@ -638,7 +697,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             ConsoleUI.WriteLine();
         }
 
-        private void PrintGroups(List<Group> groups)
+        private void PrintGroups(List<Group> groups, int? highlightId = null)
         {
             var table = new Table()
                 .Border(TableBorder.Rounded)
@@ -653,25 +712,68 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             {
                 if (group is null) continue;
 
-                string roomInfo = group.GroupRoom is not null
-                    ? $"[cyan]{Markup.Escape(group.GroupRoom.RoomName)}[/] [grey](Id: {group.GroupRoom.Id})[/]"
-                    : $"[grey]RoomId: {group.RoomId}[/]";
+                bool isHighlighted = highlightId.HasValue && group.Id == highlightId.Value;
 
-                table.AddRow(
-                    $"[yellow]{group.Id}[/]",
-                    Markup.Escape(group.GroupName),
-                    Markup.Escape(group.Teacher),
-                    roomInfo
-                );
+                if (isHighlighted)
+                {
+                    string roomInfo = group.GroupRoom is not null
+                        ? $"{Markup.Escape(group.GroupRoom.RoomName)} (Id: {group.GroupRoom.Id})"
+                        : $"RoomId: {group.RoomId}";
+
+                    table.AddRow(
+                        $"[bold green]★ {group.Id}[/]",
+                        $"[bold green]{Markup.Escape(group.GroupName)}[/]",
+                        $"[bold green]{Markup.Escape(group.Teacher)}[/]",
+                        $"[bold green]{roomInfo}[/]"
+                    );
+                }
+                else
+                {
+                    string roomInfo = group.GroupRoom is not null
+                        ? $"[cyan]{Markup.Escape(group.GroupRoom.RoomName)}[/] [grey](Id: {group.GroupRoom.Id})[/]"
+                        : $"[grey]RoomId: {group.RoomId}[/]";
+
+                    table.AddRow(
+                        $"[yellow]{group.Id}[/]",
+                        Markup.Escape(group.GroupName),
+                        Markup.Escape(group.Teacher),
+                        roomInfo
+                    );
+                }
             }
 
             ConsoleUI.WriteWidget(table);
         }
 
-        private void PrintGroup(Group group)
+        private void PrintGroup(Group group, int? highlightId = null)
         {
             if (group is null) return;
-            PrintGroups(new List<Group> { group });
+            PrintGroups(new List<Group> { group }, highlightId);
+        }
+
+        private static void PrintAvailableRooms(List<Room> rooms)
+        {
+            var table = new Table()
+                .Border(TableBorder.Rounded)
+                .BorderColor(Color.Grey);
+
+            table.AddColumn("[bold yellow]Id[/]");
+            table.AddColumn("[bold yellow]Room Name[/]");
+            table.AddColumn("[bold yellow]Capacity[/]");
+            table.AddColumn("[bold yellow]Floor[/]");
+
+            foreach (var room in rooms)
+            {
+                if (room is null) continue;
+                table.AddRow(
+                    $"[yellow]{room.Id}[/]",
+                    $"[cyan]{Markup.Escape(room.RoomName)}[/]",
+                    room.Capacity.ToString(),
+                    room.Floor.ToString()
+                );
+            }
+
+            ConsoleUI.WriteWidget(table);
         }
     }
 }
