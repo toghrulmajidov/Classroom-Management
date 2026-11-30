@@ -8,6 +8,7 @@ using Spectre.Console;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using static Classroom_Management_C__Mini_Project.Helpers.ConsoleUI;
 
 namespace Classroom_Management_C__Mini_Project.Controllers
 {
@@ -56,43 +57,50 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
                 if (Enum.TryParse(choice, out EnumRoom selectedOption))
                 {
-                    switch (selectedOption)
+                    try
                     {
-                        case EnumRoom.Create:
-                            ExecuteCreate();
-                            break;
-                        case EnumRoom.Update:
-                            ExecuteUpdate();
-                            break;
-                        case EnumRoom.Delete:
-                            ExecuteDelete();
-                            break;
-                        case EnumRoom.All:
-                            ExecuteGetAll();
-                            break;
-                        case EnumRoom.ById:
-                            ExecuteGetById();
-                            break;
-                        case EnumRoom.ByCapacity:
-                            ExecuteGetByCapacity();
-                            break;
-                        case EnumRoom.ByFloor:
-                            ExecuteGetByFloor();
-                            break;
-                        case EnumRoom.ByNameOrFloor:
-                            ExecuteGetByNameOrFloor();
-                            break;
-                        case EnumRoom.SearchName:
-                            ExecuteSearchByName();
-                            break;
-                        case EnumRoom.Exit:
-                            ConsoleUI.Pause("[yellow]Going back...[/]");
-                            return;
-                        default:
-                            ConsoleUI.Pause("[red]Invalid choice![/] [grey]Press any key to try again.[/]");
-                            continue;
+                        switch (selectedOption)
+                        {
+                            case EnumRoom.Create:
+                                ExecuteCreate();
+                                break;
+                            case EnumRoom.Update:
+                                ExecuteUpdate();
+                                break;
+                            case EnumRoom.Delete:
+                                ExecuteDelete();
+                                break;
+                            case EnumRoom.All:
+                                ExecuteGetAll();
+                                break;
+                            case EnumRoom.ById:
+                                ExecuteGetById();
+                                break;
+                            case EnumRoom.ByCapacity:
+                                ExecuteGetByCapacity();
+                                break;
+                            case EnumRoom.ByFloor:
+                                ExecuteGetByFloor();
+                                break;
+                            case EnumRoom.ByNameOrFloor:
+                                ExecuteGetByNameOrFloor();
+                                break;
+                            case EnumRoom.SearchName:
+                                ExecuteSearchByName();
+                                break;
+                            case EnumRoom.Exit:
+                                ConsoleUI.WriteLine("[yellow]Going back...[/]");
+                                ConsoleUI.Pause();
+                                return;
+                            default:
+                                ConsoleUI.Pause("[red]Invalid choice![/] [grey]Press any key to try again.[/]");
+                                continue;
+                        }
                     }
-
+                    catch (OperationCancelledException)
+                    {
+                        // Пользователь нажал ESC — сразу идём на Pause() и возвращаемся в меню
+                    }
                     ConsoleUI.Pause();
                 }
                 else

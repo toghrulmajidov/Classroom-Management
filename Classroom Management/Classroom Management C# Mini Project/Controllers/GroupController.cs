@@ -8,6 +8,7 @@ using Spectre.Console;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using static Classroom_Management_C__Mini_Project.Helpers.ConsoleUI;
 
 namespace Classroom_Management_C__Mini_Project.Controllers
 {
@@ -58,47 +59,56 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
                 if (Enum.TryParse(choice, out EnumGroup selectedOption))
                 {
-                    switch (selectedOption)
+                    try {
+                        switch (selectedOption)
+                        {
+                            case EnumGroup.Create:
+                                ExecuteCreate();
+                                break;
+                            case EnumGroup.Update:
+                                ExecuteUpdate();
+                                break;
+                            case EnumGroup.Delete:
+                                ExecuteDelete();
+                                break;
+                            case EnumGroup.GetAll:
+                                ExecuteGetAll();
+                                break;
+                            case EnumGroup.ById:
+                                ExecuteGetGroupById();
+                                break;
+                            case EnumGroup.ByTeacher:
+                                ExecuteGetAllGroupsbyTeacher();
+                                break;
+                            case EnumGroup.ByRoomId:
+                                ExecuteGetAllGroupsbyRoomId();
+                                break;
+                            case EnumGroup.ByName:
+                                ExecuteSearchGroupsbyName();
+                                break;
+                            case EnumGroup.RoomWithGroups:
+                                ExecuteGetRoomWithGroups();
+                                break;
+                            case EnumGroup.GroupsByRoomName:
+                                ExecuteGetGroupsbyRoomName();
+                                break;
+                            case EnumGroup.GroupsByTeacherAndRoomId:
+                                ExecuteGetGroupsbyTeacherandRoomId();
+                                break;
+                            case EnumGroup.Exit:
+                                ConsoleUI.WriteLine("[yellow]Going back...[/]");
+                                ConsoleUI.Pause();
+                                return;
+                            default:
+                                ConsoleUI.Pause("[red]Invalid option![/] [grey]Press any key to try again.[/]");
+                                continue;
+                        }
+
+                        
+                        }
+                    catch (OperationCancelledException)
                     {
-                        case EnumGroup.Create:
-                            ExecuteCreate();
-                            break;
-                        case EnumGroup.Update:
-                            ExecuteUpdate();
-                            break;
-                        case EnumGroup.Delete:
-                            ExecuteDelete();
-                            break;
-                        case EnumGroup.GetAll:
-                            ExecuteGetAll();
-                            break;
-                        case EnumGroup.ById:
-                            ExecuteGetGroupById();
-                            break;
-                        case EnumGroup.ByTeacher:
-                            ExecuteGetAllGroupsbyTeacher();
-                            break;
-                        case EnumGroup.ByRoomId:
-                            ExecuteGetAllGroupsbyRoomId();
-                            break;
-                        case EnumGroup.ByName:
-                            ExecuteSearchGroupsbyName();
-                            break;
-                        case EnumGroup.RoomWithGroups:
-                            ExecuteGetRoomWithGroups();
-                            break;
-                        case EnumGroup.GroupsByRoomName:
-                            ExecuteGetGroupsbyRoomName();
-                            break;
-                        case EnumGroup.GroupsByTeacherAndRoomId:
-                            ExecuteGetGroupsbyTeacherandRoomId();
-                            break;
-                        case EnumGroup.Exit:
-                            ConsoleUI.Pause("[yellow]Going back...[/]");
-                            return;
-                        default:
-                            ConsoleUI.Pause("[red]Invalid option![/] [grey]Press any key to try again.[/]");
-                            continue;
+                        // Пользователь нажал ESC — сразу идём на Pause() и возвращаемся в меню
                     }
 
                     ConsoleUI.Pause();
@@ -107,6 +117,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 {
                     ConsoleUI.Pause("[red]Invalid option![/] [grey]Press any key to try again.[/]");
                 }
+
             }
         }
 

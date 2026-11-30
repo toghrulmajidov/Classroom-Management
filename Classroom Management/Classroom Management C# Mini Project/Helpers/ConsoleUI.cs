@@ -55,9 +55,13 @@ namespace Classroom_Management_C__Mini_Project.Helpers
         };
 
         // 1. Заголовок
-        public static void WriteHeader(string title)
+        public static void WriteHeader(string title, bool showCancelHint = false)
         {
             AnsiConsole.Write(new Rule($"[bold cyan]{title}[/]").RuleStyle("grey").Centered());
+            if (showCancelHint)
+            {
+                WriteLine("[grey](Press ESC at any time to return to menu)[/]");
+            }
             Console.WriteLine();
         }
 
@@ -114,7 +118,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers
         }
 
         // 4. Поле ввода по центру + отрисовка зеркальных колонн поверх готового экрана
-        public static string Ask(string promptMarkup)
+        public static string Ask(string promptMarkup, bool allowCancel = true)
         {
             string plainText = RemoveMarkupTags(promptMarkup);
             int totalEstimatedWidth = plainText.Length + 6;
@@ -122,11 +126,47 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             int leftPadding = Math.Max(0, (windowWidth - totalEstimatedWidth) / 2);
 
             AnsiConsole.Markup($"{new string(' ', leftPadding)}{promptMarkup}");
-
-            // Рисуем колонны ПОСЛЕ того, как таблица и строка ввода уже нарисованы — так ничего не затрётся!
             DrawSideColumns();
 
-            return Console.ReadLine()?.Trim() ?? string.Empty;
+            var input = new StringBuilder();
+            while (true)
+            {
+                var keyInfo = Console.ReadKey(intercept: true);
+
+                // Мастер-клавиша ESC — мгновенный выход в меню
+                if (allowCancel && keyInfo.Key == ConsoleKey.Escape)
+                {
+                    Console.WriteLine();
+                    Console.WriteLine();
+                    WriteLine("[yellow]Operation cancelled. Returning to menu...[/]");
+                    throw new OperationCancelledException();
+                }
+
+                // Подтверждение ввода (Enter)
+                if (keyInfo.Key == ConsoleKey.Enter)
+                {
+                    Console.WriteLine();
+                    return input.ToString().Trim();
+                }
+
+                // Удаление символа (Backspace)
+                if (keyInfo.Key == ConsoleKey.Backspace)
+                {
+                    if (input.Length > 0)
+                    {
+                        input.Remove(input.Length - 1, 1);
+                        Console.Write("\b \b");
+                    }
+                    continue;
+                }
+
+                // Обычный печатный символ
+                if (!char.IsControl(keyInfo.KeyChar))
+                {
+                    input.Append(keyInfo.KeyChar);
+                    Console.Write(keyInfo.KeyChar);
+                }
+            }
         }
 
         // 5. Пауза по центру + отрисовка зеркальных колонн
@@ -242,5 +282,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             try { return Console.WindowHeight > 0 ? Console.WindowHeight : 25; }
             catch { return 25; }
         }
+
+        public class OperationCancelledException : Exception { }
     }
 }
