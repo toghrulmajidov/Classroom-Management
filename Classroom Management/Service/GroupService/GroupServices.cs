@@ -81,7 +81,7 @@ namespace Service.GroupService
             Group group = _groupRepo.GetById(id);
             if (group is null)
             {
-                throw new NotFoundException("Input Not Found");
+                throw new NotFoundException($"Group with id {id} not found");
             }
 
             _groupRepo.Delete(group);

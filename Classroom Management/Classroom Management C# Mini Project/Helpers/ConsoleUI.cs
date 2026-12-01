@@ -8,6 +8,11 @@ namespace Classroom_Management_C__Mini_Project.Helpers
 {
     public static class ConsoleUI
     {
+        private static int _columnsStartTop = -1;
+        private static int _columnsBottomRow = -1;
+        private static int _lastCursorTop = -1;
+        private static int _columnPatternStep = 0;
+
         // Automatically enable UTF-8 on first access to ConsoleUI so symbols like ❖ and ◈ render properly
         static ConsoleUI()
         {
@@ -17,6 +22,26 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                 Console.InputEncoding = Encoding.UTF8;
             }
             catch { }
+        }
+
+        // Completely clears both the visible viewport and the terminal scrollback buffer
+        public static void ClearScreen()
+        {
+            try
+            {
+                Console.Clear();
+                Console.Write("\x1b[2J\x1b[3J\x1b[H");
+                Console.SetCursorPosition(0, 0);
+            }
+            catch
+            {
+                Console.Clear();
+            }
+
+            _columnsStartTop = -1;
+            _columnsBottomRow = -1;
+            _lastCursorTop = -1;
+            _columnPatternStep = 0;
         }
 
         // 1. Renders a centered header rule with an optional ESC cancellation hint
@@ -34,10 +59,11 @@ namespace Classroom_Management_C__Mini_Project.Helpers
         public static void WriteWidget(IRenderable renderable)
         {
             var grid = BuildDecoratedGrid(renderable);
-            AnsiConsole.Write(Align.Center(grid));
+            WriteWidgetInPlace(grid);
+            ExtendSideColumnsIfNeeded();
         }
 
-        // 3. Renders centered markup text or an empty line
+        // 3. Renders centered markup text without overwriting outer side columns
         public static void WriteLine(string markupText = "")
         {
             if (string.IsNullOrEmpty(markupText))
@@ -46,19 +72,21 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                 return;
             }
 
-            AnsiConsole.Write(Align.Center(new Markup(markupText)));
+            WriteWidgetInPlace(new Markup(markupText));
         }
 
-        // 4. Displays a centered input prompt, draws side columns, and supports ESC cancellation
+        // 4. Displays a centered input prompt, extends side columns smoothly on scroll, and supports ESC cancellation
         public static string Ask(string promptMarkup, bool allowCancel = true)
         {
+            ExtendSideColumnsIfNeeded();
+
             string plainText = RemoveMarkupTags(promptMarkup);
             int totalEstimatedWidth = plainText.Length + 6;
             int windowWidth = GetSafeWindowWidth();
-            int leftPadding = Math.Max(0, (windowWidth - totalEstimatedWidth) / 2);
+            int leftPadding = Math.Max(12, (windowWidth - totalEstimatedWidth) / 2);
 
-            AnsiConsole.Markup($"{new string(' ', leftPadding)}{promptMarkup}");
-            DrawSideColumns();
+            Console.SetCursorPosition(leftPadding, Console.CursorTop);
+            AnsiConsole.Markup(promptMarkup);
 
             var input = new StringBuilder();
             while (true)
@@ -78,6 +106,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                 if (keyInfo.Key == ConsoleKey.Enter)
                 {
                     Console.WriteLine();
+                    ExtendSideColumnsIfNeeded();
                     return input.ToString().Trim();
                 }
 
@@ -101,13 +130,13 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             }
         }
 
-        // 5. Displays a centered pause prompt with side columns and clears the screen on key press
+        // 5. Displays a centered pause prompt and clears the screen + scrollback on key press
         public static void Pause(string message = "[grey]Press any key to continue...[/]")
         {
+            ExtendSideColumnsIfNeeded();
             WriteLine(message);
-            DrawSideColumns();
             Console.ReadKey(true);
-            Console.Clear();
+            ClearScreen();
         }
 
         // 6. Displays a centered green success message
@@ -116,16 +145,22 @@ namespace Classroom_Management_C__Mini_Project.Helpers
         // 7. Displays a centered red error message
         public static void WriteError(string message) => WriteLine($"[red]{Markup.Escape(message)}[/]");
 
-        // 8. Interactive table menu supporting Up/Down arrow navigation, Enter, and direct number keys
+        // 8. Interactive table menu supporting Up/Down arrow navigation, Enter, and multi-digit number keys (e.g., 10, 11)
         public static T SelectFromTable<T>(List<(T Value, string Key, string Description)> items) where T : notnull
         {
             int selectedIndex = 0;
             int tableTop = Console.CursorTop;
+            var keyBuffer = new StringBuilder();
+            DateTime lastKeyTime = DateTime.MinValue;
 
             Console.CursorVisible = false;
             try
             {
-                // Draw outer side columns once before the loop to prevent flickering
+                // Reset and draw outer side columns once when the menu opens
+                _columnsStartTop = -1;
+                _columnsBottomRow = -1;
+                _lastCursorTop = -1;
+                _columnPatternStep = 0;
                 DrawSideColumns();
 
                 while (true)
@@ -151,14 +186,14 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                         if (isSelected)
                         {
                             menuTable.AddRow(
-                                $"[black on cyan] > {item.Key} [/]",
+                                $"[black on cyan] > {item.Key,2} [/]",
                                 $"[bold cyan]{item.Description}[/]"
                             );
                         }
                         else
                         {
                             menuTable.AddRow(
-                                $"[{keyColor}]   {item.Key} [/]",
+                                $"[{keyColor}]   {item.Key,2} [/]",
                                 $"[{descColor}]{item.Description}[/]"
                             );
                         }
@@ -169,29 +204,85 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                     Console.WriteLine();
                     WriteWidgetInPlace(new Markup("[grey]Use ↑/↓ arrows to navigate and press Enter (or number key)[/]"));
 
+                    // If a prefix like "1" is waiting for a second digit (e.g., "10", "11"), wait briefly before auto-confirming "1"
+                    if (keyBuffer.Length > 0)
+                    {
+                        int waitMs = 600;
+                        bool secondKeyPressed = false;
+                        var deadline = DateTime.UtcNow.AddMilliseconds(waitMs);
+
+                        while (DateTime.UtcNow < deadline)
+                        {
+                            if (Console.KeyAvailable)
+                            {
+                                secondKeyPressed = true;
+                                break;
+                            }
+                            System.Threading.Thread.Sleep(15);
+                        }
+
+                        if (!secondKeyPressed)
+                        {
+                            string bufferedKey = keyBuffer.ToString();
+                            keyBuffer.Clear();
+                            int exactIndex = items.FindIndex(x => x.Key.Equals(bufferedKey, StringComparison.OrdinalIgnoreCase));
+                            if (exactIndex != -1)
+                            {
+                                Console.WriteLine();
+                                return items[exactIndex].Value;
+                            }
+                        }
+                    }
+
                     var keyInfo = Console.ReadKey(intercept: true);
 
                     if (keyInfo.Key == ConsoleKey.UpArrow)
                     {
+                        keyBuffer.Clear();
                         selectedIndex = (selectedIndex - 1 + items.Count) % items.Count;
                     }
                     else if (keyInfo.Key == ConsoleKey.DownArrow)
                     {
+                        keyBuffer.Clear();
                         selectedIndex = (selectedIndex + 1) % items.Count;
                     }
                     else if (keyInfo.Key == ConsoleKey.Enter)
                     {
+                        keyBuffer.Clear();
                         Console.WriteLine();
                         return items[selectedIndex].Value;
                     }
-                    else
+                    else if (!char.IsControl(keyInfo.KeyChar))
                     {
-                        string pressedChar = keyInfo.KeyChar.ToString();
-                        int directIndex = items.FindIndex(x => x.Key.Equals(pressedChar, StringComparison.OrdinalIgnoreCase));
-                        if (directIndex != -1)
+                        if ((DateTime.UtcNow - lastKeyTime).TotalMilliseconds > 600)
                         {
-                            Console.WriteLine();
-                            return items[directIndex].Value;
+                            keyBuffer.Clear();
+                        }
+
+                        keyBuffer.Append(keyInfo.KeyChar);
+                        lastKeyTime = DateTime.UtcNow;
+
+                        string currentInput = keyBuffer.ToString();
+                        int exactMatchIndex = items.FindIndex(x => x.Key.Equals(currentInput, StringComparison.OrdinalIgnoreCase));
+                        bool hasLongerPrefixMatch = items.Exists(x =>
+                            x.Key.Length > currentInput.Length &&
+                            x.Key.StartsWith(currentInput, StringComparison.OrdinalIgnoreCase));
+
+                        if (exactMatchIndex != -1)
+                        {
+                            selectedIndex = exactMatchIndex;
+
+                            // Trigger immediately if no longer item keys start with this prefix (e.g., "2", "10", "11", or "1" in a 9-item menu)
+                            if (!hasLongerPrefixMatch)
+                            {
+                                keyBuffer.Clear();
+                                Console.WriteLine();
+                                return items[exactMatchIndex].Value;
+                            }
+                        }
+                        else if (!hasLongerPrefixMatch)
+                        {
+                            keyBuffer.Clear();
                         }
                     }
                 }
@@ -249,7 +340,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             var options = RenderOptions.Create(AnsiConsole.Console, AnsiConsole.Profile.Capabilities);
             var lines = renderable.Render(options, Math.Max(20, windowWidth - 28));
 
-            // Calculate the actual maximum width of the rendered widget
             int widgetWidth = 0;
             int currentLineWidth = 0;
             foreach (var segment in lines)
@@ -266,17 +356,15 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             }
             if (currentLineWidth > widgetWidth) widgetWidth = currentLineWidth;
 
-            int leftPadding = Math.Max(12, (windowWidth - widgetWidth) / 2);
-            int startTop = Console.CursorTop;
-            int lineIndex = 0;
+            int leftPadding = Math.Max(12, Math.Min(windowWidth - 1, (windowWidth - widgetWidth) / 2));
 
-            Console.SetCursorPosition(leftPadding, startTop);
+            Console.SetCursorPosition(leftPadding, Console.CursorTop);
             foreach (var segment in lines)
             {
                 if (segment.IsLineBreak)
                 {
-                    lineIndex++;
-                    Console.SetCursorPosition(leftPadding, startTop + lineIndex);
+                    Console.WriteLine();
+                    Console.SetCursorPosition(leftPadding, Console.CursorTop);
                 }
                 else
                 {
@@ -286,7 +374,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             Console.WriteLine();
         }
 
-        // Draws mirrored decorative columns along the left and right edges of the console window
+        // Draws mirrored decorative columns once along the left and right edges of the console window
         private static void DrawSideColumns()
         {
             int width = GetSafeWindowWidth();
@@ -297,10 +385,9 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             int savedLeft = Console.CursorLeft;
             int savedTop = Console.CursorTop;
 
-            // 2-row margin from top (below header) and bottom so columns span nearly the full screen
             int startTop = 2;
-            int endBottom = height - 2;
-            int totalHeight = endBottom - startTop;
+            int totalHeight = height - 4;
+            if (totalHeight < 8) return;
 
             var columnLines = new List<string>
             {
@@ -309,22 +396,10 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                 "[grey]╠══════╣[/]"
             };
 
-            // Dynamically generate the middle section based on current window height
-            int middleHeight = totalHeight - 6; // Subtract 3 top and 3 bottom rows
+            int middleHeight = totalHeight - 6;
             for (int i = 0; i < middleHeight; i++)
             {
-                if (i == middleHeight / 2)
-                {
-                    columnLines.Add("[grey]║[/] [yellow]❖  ❖[/] [grey]║[/]");
-                }
-                else if (i % 4 == 1)
-                {
-                    columnLines.Add("[grey]║[/] [cyan]◄[/][yellow]╬╬[/][cyan]►[/] [grey]║[/]");
-                }
-                else
-                {
-                    columnLines.Add("[grey]║[/]  [yellow]║║[/]  [grey]║[/]");
-                }
+                columnLines.Add(GetColumnMiddleSegment(_columnPatternStep++));
             }
 
             columnLines.Add("[grey]╠══════╣[/]");
@@ -336,14 +411,97 @@ namespace Classroom_Management_C__Mini_Project.Helpers
 
             for (int i = 0; i < columnLines.Count; i++)
             {
-                Console.SetCursorPosition(leftMargin, startTop + i);
+                int targetRow = startTop + i;
+                if (targetRow >= Console.BufferHeight) break;
+
+                Console.SetCursorPosition(leftMargin, targetRow);
                 AnsiConsole.Markup(columnLines[i]);
 
-                Console.SetCursorPosition(rightMargin, startTop + i);
+                Console.SetCursorPosition(rightMargin, targetRow);
                 AnsiConsole.Markup(columnLines[i]);
             }
 
+            _columnsStartTop = startTop;
+            _columnsBottomRow = startTop + columnLines.Count - 1;
+
             Console.SetCursorPosition(savedLeft, savedTop);
+        }
+
+        // Seamlessly extends the existing side columns downward with continuous pattern alternation on scroll
+        private static void ExtendSideColumnsIfNeeded()
+        {
+            if (_columnsStartTop < 0 || _columnsBottomRow < 0) return;
+
+            int width = GetSafeWindowWidth();
+            int height = GetSafeWindowHeight();
+            if (width < 75 || height < 14) return;
+
+            int windowTop = 0;
+            try { windowTop = Console.WindowTop; } catch { }
+
+            int viewportBottomCapRow = Math.Min(Console.BufferHeight - 1, windowTop + height - 2);
+            int currentCursorTop = Console.CursorTop;
+
+            bool scrolledAtBottom = (currentCursorTop >= Console.BufferHeight - 2 && _lastCursorTop >= Console.BufferHeight - 2);
+            _lastCursorTop = currentCursorTop;
+
+            if (!scrolledAtBottom && viewportBottomCapRow <= _columnsBottomRow)
+                return;
+
+            int savedLeft = Console.CursorLeft;
+            int savedTop = Console.CursorTop;
+
+            int leftMargin = 3;
+            int rightMargin = width - 11;
+
+            // Only replace the 3 rows that previously held the bottom cap so earlier rows keep their pattern
+            int newMiddleEndRow = viewportBottomCapRow - 3;
+            int rewriteFromRow = newMiddleEndRow - 2;
+
+            for (int row = rewriteFromRow; row <= newMiddleEndRow; row++)
+            {
+                if (row < _columnsStartTop + 3) continue;
+
+                string segment = GetColumnMiddleSegment(_columnPatternStep++);
+
+                Console.SetCursorPosition(leftMargin, row);
+                AnsiConsole.Markup(segment);
+
+                Console.SetCursorPosition(rightMargin, row);
+                AnsiConsole.Markup(segment);
+            }
+
+            string[] bottomCap =
+            {
+                "[grey]╠══════╣[/]",
+                "[grey]║[/] [cyan]▄▀▀▄[/] [grey]║[/]",
+                "[grey]╚══════╝[/]"
+            };
+
+            for (int i = 0; i < bottomCap.Length; i++)
+            {
+                int row = newMiddleEndRow + 1 + i;
+                if (row >= Console.BufferHeight) break;
+
+                Console.SetCursorPosition(leftMargin, row);
+                AnsiConsole.Markup(bottomCap[i]);
+
+                Console.SetCursorPosition(rightMargin, row);
+                AnsiConsole.Markup(bottomCap[i]);
+            }
+
+            _columnsBottomRow = viewportBottomCapRow;
+            Console.SetCursorPosition(savedLeft, savedTop);
+        }
+
+        // Returns a repeating middle pattern line for the decorative side columns
+        private static string GetColumnMiddleSegment(int index)
+        {
+            if (index % 8 == 4)
+                return "[grey]║[/] [yellow]❖  ❖[/] [grey]║[/]";
+            if (index % 4 == 1)
+                return "[grey]║[/] [cyan]◄[/][yellow]╬╬[/][cyan]►[/] [grey]║[/]";
+            return "[grey]║[/]  [yellow]║║[/]  [grey]║[/]";
         }
 
         // Estimates the rendered line height of a Spectre.Console widget
