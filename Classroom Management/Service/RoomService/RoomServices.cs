@@ -35,6 +35,16 @@ namespace Service.RoomService
                 throw new ArgumentException("Room name can only contain letters and spaces.");
             }
 
+            if (newRoom.Capacity < 1 || newRoom.Capacity > 100)
+            {
+                throw new ArgumentOutOfRangeException(nameof(newRoom.Capacity), "Capacity must be between 1 and 100.");
+            }
+
+            if (newRoom.Floor < -5 || newRoom.Floor > 100)
+            {
+                throw new ArgumentOutOfRangeException(nameof(newRoom.Floor), "Floor must be between -5 and 100.");
+            }
+
             string normalizedName = newRoom.RoomName.Trim();
             List<Room> rooms = _roomRepo.GetAll() ?? new List<Room>();
 
@@ -170,6 +180,16 @@ namespace Service.RoomService
                 throw new ArgumentOutOfRangeException(nameof(updatedRoom.Id), "Room Id cannot be negative.");
             }
 
+            if (updatedRoom.Capacity < 1 || updatedRoom.Capacity > 100)
+            {
+                throw new ArgumentOutOfRangeException(nameof(updatedRoom.Capacity), "Capacity must be between 1 and 100.");
+            }
+
+            if (updatedRoom.Floor < -5 || updatedRoom.Floor > 100)
+            {
+                throw new ArgumentOutOfRangeException(nameof(updatedRoom.Floor), "Floor must be between -5 and 100.");
+            }
+
             Room existingRoom = _roomRepo.GetById(updatedRoom.Id);
             if (existingRoom is null)
             {
@@ -185,6 +205,8 @@ namespace Service.RoomService
             {
                 throw new ArgumentException("Room name can only contain letters and spaces.");
             }
+
+
 
             string normalizedName = updatedRoom.RoomName.Trim();
             List<Room> rooms = _roomRepo.GetAll() ?? new List<Room>();

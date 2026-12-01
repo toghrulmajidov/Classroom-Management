@@ -590,7 +590,6 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 return;
             }
 
-            // 1. Выводим информацию о найденной комнате
             ConsoleUI.WriteLine("[bold yellow]Room Details:[/]");
             var roomTable = new Table()
                 .Border(TableBorder.Rounded)
@@ -611,7 +610,6 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             ConsoleUI.WriteWidget(roomTable);
             ConsoleUI.WriteLine();
 
-            // 2. Выводим все группы этой комнаты (подсвечивая ту, чей Id ввели)
             ConsoleUI.WriteLine($"[bold cyan]All Groups in '{Markup.Escape(room.RoomName)}':[/]");
             PrintGroups(groups, highlightId: groupId);
             ConsoleUI.WriteLine();

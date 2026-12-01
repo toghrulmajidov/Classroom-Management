@@ -122,21 +122,21 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 goto Name;
             }
 
-        Cap:
-            string inputCap = ConsoleUI.Ask("Enter Capacity: ");
-            if (string.IsNullOrWhiteSpace(inputCap) || !int.TryParse(inputCap, out int capacity) || capacity <= 0)
+        Capacity:
+            string strCapacity = ConsoleUI.Ask("Enter Room Capacity (1 - 100): ");
+            if (string.IsNullOrWhiteSpace(strCapacity) || !int.TryParse(strCapacity, out int capacity) || capacity < 1 || capacity > 100)
             {
-                ConsoleUI.WriteError("Enter a valid and positive number.");
-                goto Cap;
+                ConsoleUI.WriteError("Invalid input. Capacity must be a number between 1 and 100.");
+                goto Capacity;
             }
             ConsoleUI.WriteLine();
 
-        Fl:
-            string inputFloor = ConsoleUI.Ask("Enter Floor: ");
-            if (string.IsNullOrWhiteSpace(inputFloor) || !int.TryParse(inputFloor, out int floor))
+        Floor:
+            string strFloor = ConsoleUI.Ask("Enter Room Floor (-5 - 100): ");
+            if (string.IsNullOrWhiteSpace(strFloor) || !int.TryParse(strFloor, out int floor) || floor < -5 || floor > 100)
             {
-                ConsoleUI.WriteError("Enter a valid number.");
-                goto Fl;
+                ConsoleUI.WriteError("Invalid input. Floor must be a number between -5 and 100.");
+                goto Floor;
             }
             ConsoleUI.WriteLine();
 
@@ -222,31 +222,29 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
             ConsoleUI.WriteLine();
 
-        Cap:
-            string inputCap = ConsoleUI.Ask($"Enter Capacity [grey](Enter to keep '{existingRoom.Capacity}')[/]: ");
-            int finalCapacity;
-            if (string.IsNullOrWhiteSpace(inputCap))
+        Capacity:
+            string newCapacityStr = ConsoleUI.Ask($"Enter new Capacity (1 - 100) [grey](Enter to keep '{existingRoom.Capacity}')[/]: ");
+            int finalCapacity = existingRoom.Capacity;
+            if (!string.IsNullOrWhiteSpace(newCapacityStr))
             {
-                finalCapacity = existingRoom.Capacity;
-            }
-            else if (!int.TryParse(inputCap, out finalCapacity) || finalCapacity <= 0)
-            {
-                ConsoleUI.WriteError("Enter a positive number or press Enter to keep.");
-                goto Cap;
+                if (!int.TryParse(newCapacityStr, out finalCapacity) || finalCapacity < 1 || finalCapacity > 100)
+                {
+                    ConsoleUI.WriteError("Invalid input. Capacity must be a number between 1 and 100.");
+                    goto Capacity;
+                }
             }
             ConsoleUI.WriteLine();
 
-        Fl:
-            string inputFloor = ConsoleUI.Ask($"Enter Floor [grey](Enter to keep '{existingRoom.Floor}')[/]: ");
-            int finalFloor;
-            if (string.IsNullOrWhiteSpace(inputFloor))
+        Floor:
+            string newFloorStr = ConsoleUI.Ask($"Enter new Floor (-5 - 100) [grey](Enter to keep '{existingRoom.Floor}')[/]: ");
+            int finalFloor = existingRoom.Floor;
+            if (!string.IsNullOrWhiteSpace(newFloorStr))
             {
-                finalFloor = existingRoom.Floor;
-            }
-            else if (!int.TryParse(inputFloor, out finalFloor))
-            {
-                ConsoleUI.WriteError("Enter a number or press Enter to keep.");
-                goto Fl;
+                if (!int.TryParse(newFloorStr, out finalFloor) || finalFloor < -5 || finalFloor > 100)
+                {
+                    ConsoleUI.WriteError("Invalid input. Floor must be a number between -5 and 100.");
+                    goto Floor;
+                }
             }
             ConsoleUI.WriteLine();
 
