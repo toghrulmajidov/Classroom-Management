@@ -8,7 +8,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers
 {
     public static class ConsoleUI
     {
-        // Автоматически включаем UTF-8 при первом обращении к ConsoleUI, чтобы работали ❖ и ◈
+        // Automatically enable UTF-8 on first access to ConsoleUI so symbols like ❖ and ◈ render properly
         static ConsoleUI()
         {
             try
@@ -19,42 +19,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             catch { }
         }
 
-        // ЗЕРКАЛЬНЫЕ КОЛОННЫ ПО КРАЯМ ОКНА
-        private static readonly string[] LeftColumnArt =
-        {
-            "[grey]╔══════╗[/]",
-            "[grey]║[/] [cyan]▀▄▄▀[/] [grey]║[/]",
-            "[grey]╠══════╣[/]",
-            "[grey]║[/]  [yellow]║║[/]  [grey]║[/]",
-            "[grey]║[/] [cyan]◄[/][yellow]╬╬[/][cyan]►[/] [grey]║[/]",
-            "[grey]║[/]  [yellow]║║[/]  [grey]║[/]",
-            "[grey]║[/] [yellow]❖  ❖[/] [grey]║[/]",
-            "[grey]║[/]  [yellow]║║[/]  [grey]║[/]",
-            "[grey]║[/] [cyan]◄[/][yellow]╬╬[/][cyan]►[/] [grey]║[/]",
-            "[grey]║[/]  [yellow]║║[/]  [grey]║[/]",
-            "[grey]╠══════╣[/]",
-            "[grey]║[/] [cyan]▄▀▀▄[/] [grey]║[/]",
-            "[grey]╚══════╝[/]"
-        };
-
-        private static readonly string[] RightColumnArt =
-        {
-            "[grey]╔══════╗[/]",
-            "[grey]║[/] [cyan]▀▄▄▀[/] [grey]║[/]",
-            "[grey]╠══════╣[/]",
-            "[grey]║[/]  [yellow]║║[/]  [grey]║[/]",
-            "[grey]║[/] [cyan]◄[/][yellow]╬╬[/][cyan]►[/] [grey]║[/]",
-            "[grey]║[/]  [yellow]║║[/]  [grey]║[/]",
-            "[grey]║[/] [yellow]❖  ❖[/] [grey]║[/]",
-            "[grey]║[/]  [yellow]║║[/]  [grey]║[/]",
-            "[grey]║[/] [cyan]◄[/][yellow]╬╬[/][cyan]►[/] [grey]║[/]",
-            "[grey]║[/]  [yellow]║║[/]  [grey]║[/]",
-            "[grey]╠══════╣[/]",
-            "[grey]║[/] [cyan]▄▀▀▄[/] [grey]║[/]",
-            "[grey]╚══════╝[/]"
-        };
-
-        // 1. Заголовок
+        // 1. Renders a centered header rule with an optional ESC cancellation hint
         public static void WriteHeader(string title, bool showCancelHint = false)
         {
             AnsiConsole.Write(new Rule($"[bold cyan]{title}[/]").RuleStyle("grey").Centered());
@@ -65,47 +30,14 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             Console.WriteLine();
         }
 
-        // 2. Таблица или панель в центре + узор с ❖ и ◈ вплотную по бокам
+        // 2. Renders a table or panel centered on screen with decorative side patterns (❖ and ◈)
         public static void WriteWidget(IRenderable renderable)
         {
-            int height = EstimateHeight(renderable);
-            var leftPattern = new List<string>();
-            var rightPattern = new List<string>();
-
-            for (int i = 0; i < height; i++)
-            {
-                if (i == 0)
-                {
-                    leftPattern.Add("[grey]╔═╡[/] [yellow]❖[/]");
-                    rightPattern.Add("[yellow]❖[/] [grey]╞═╗[/]");
-                }
-                else if (i == height - 1)
-                {
-                    leftPattern.Add("[grey]╚═╡[/] [yellow]❖[/]");
-                    rightPattern.Add("[yellow]❖[/] [grey]╞═╝[/]");
-                }
-                else
-                {
-                    leftPattern.Add("[grey]║ │[/] [cyan]◈[/]");
-                    rightPattern.Add("[cyan]◈[/] [grey]│ ║[/]");
-                }
-            }
-
-            var grid = new Grid()
-                .AddColumn(new GridColumn().NoWrap().PadRight(1))
-                .AddColumn(new GridColumn().NoWrap())
-                .AddColumn(new GridColumn().NoWrap().PadLeft(1));
-
-            grid.AddRow(
-                new Markup(string.Join("\n", leftPattern)),
-                renderable,
-                new Markup(string.Join("\n", rightPattern))
-            );
-
+            var grid = BuildDecoratedGrid(renderable);
             AnsiConsole.Write(Align.Center(grid));
         }
 
-        // 3. Обычный текст по центру
+        // 3. Renders centered markup text or an empty line
         public static void WriteLine(string markupText = "")
         {
             if (string.IsNullOrEmpty(markupText))
@@ -117,7 +49,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             AnsiConsole.Write(Align.Center(new Markup(markupText)));
         }
 
-        // 4. Поле ввода по центру + отрисовка зеркальных колонн поверх готового экрана
+        // 4. Displays a centered input prompt, draws side columns, and supports ESC cancellation
         public static string Ask(string promptMarkup, bool allowCancel = true)
         {
             string plainText = RemoveMarkupTags(promptMarkup);
@@ -133,7 +65,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             {
                 var keyInfo = Console.ReadKey(intercept: true);
 
-                // Мастер-клавиша ESC — мгновенный выход в меню
+                // Master ESC key — instant return to menu
                 if (allowCancel && keyInfo.Key == ConsoleKey.Escape)
                 {
                     Console.WriteLine();
@@ -142,14 +74,14 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                     throw new OperationCancelledException();
                 }
 
-                // Подтверждение ввода (Enter)
+                // Confirm input (Enter)
                 if (keyInfo.Key == ConsoleKey.Enter)
                 {
                     Console.WriteLine();
                     return input.ToString().Trim();
                 }
 
-                // Удаление символа (Backspace)
+                // Delete character (Backspace)
                 if (keyInfo.Key == ConsoleKey.Backspace)
                 {
                     if (input.Length > 0)
@@ -160,7 +92,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                     continue;
                 }
 
-                // Обычный печатный символ
+                // Standard printable character
                 if (!char.IsControl(keyInfo.KeyChar))
                 {
                     input.Append(keyInfo.KeyChar);
@@ -169,7 +101,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             }
         }
 
-        // 5. Пауза по центру + отрисовка зеркальных колонн
+        // 5. Displays a centered pause prompt with side columns and clears the screen on key press
         public static void Pause(string message = "[grey]Press any key to continue...[/]")
         {
             WriteLine(message);
@@ -178,110 +110,13 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             Console.Clear();
         }
 
+        // 6. Displays a centered green success message
         public static void WriteSuccess(string message) => WriteLine($"[green]{Markup.Escape(message)}[/]");
+
+        // 7. Displays a centered red error message
         public static void WriteError(string message) => WriteLine($"[red]{Markup.Escape(message)}[/]");
 
-        private static void DrawSideColumns()
-        {
-            int width = GetSafeWindowWidth();
-            int height = GetSafeWindowHeight();
-
-            if (width < 75 || height < 14) return;
-
-            int savedLeft = Console.CursorLeft;
-            int savedTop = Console.CursorTop;
-
-            // Отступ 2 строки сверху (под заголовком) и 2 строки снизу — колонна растянется почти во весь экран
-            int startTop = 2;
-            int endBottom = height - 2;
-            int totalHeight = endBottom - startTop;
-
-            var columnLines = new List<string>
-    {
-        "[grey]╔══════╗[/]",
-        "[grey]║[/] [cyan]▀▄▄▀[/] [grey]║[/]",
-        "[grey]╠══════╣[/]"
-    };
-
-            // Середина генерируется динамически под текущую высоту окна
-            int middleHeight = totalHeight - 6; // вычитаем 3 верхние и 3 нижние строки
-            for (int i = 0; i < middleHeight; i++)
-            {
-                if (i == middleHeight / 2)
-                {
-                    columnLines.Add("[grey]║[/] [yellow]❖  ❖[/] [grey]║[/]");
-                }
-                else if (i % 4 == 1)
-                {
-                    columnLines.Add("[grey]║[/] [cyan]◄[/][yellow]╬╬[/][cyan]►[/] [grey]║[/]");
-                }
-                else
-                {
-                    columnLines.Add("[grey]║[/]  [yellow]║║[/]  [grey]║[/]");
-                }
-            }
-
-            columnLines.Add("[grey]╠══════╣[/]");
-            columnLines.Add("[grey]║[/] [cyan]▄▀▀▄[/] [grey]║[/]");
-            columnLines.Add("[grey]╚══════╝[/]");
-
-            int leftMargin = 3;
-            int rightMargin = width - 11;
-
-            for (int i = 0; i < columnLines.Count; i++)
-            {
-                Console.SetCursorPosition(leftMargin, startTop + i);
-                AnsiConsole.Markup(columnLines[i]);
-
-                Console.SetCursorPosition(rightMargin, startTop + i);
-                AnsiConsole.Markup(columnLines[i]);
-            }
-
-            Console.SetCursorPosition(savedLeft, savedTop);
-        }
-
-        private static int EstimateHeight(IRenderable renderable)
-        {
-            var options = RenderOptions.Create(AnsiConsole.Console, AnsiConsole.Profile.Capabilities);
-            var segments = renderable.Render(options, Math.Max(20, GetSafeWindowWidth() - 30));
-            int lines = 1;
-            foreach (var segment in segments)
-            {
-                if (segment.IsLineBreak) lines++;
-            }
-            return Math.Max(2, lines);
-        }
-
-        private static string RemoveMarkupTags(string text)
-        {
-            var sb = new StringBuilder(text.Length);
-            bool insideTag = false;
-            for (int i = 0; i < text.Length; i++)
-            {
-                char c = text[i];
-                if (c == '[')
-                {
-                    if (i + 1 < text.Length && text[i + 1] == '[') { sb.Append('['); i++; continue; }
-                    insideTag = true;
-                    continue;
-                }
-                if (c == ']' && insideTag) { insideTag = false; continue; }
-                if (!insideTag) sb.Append(c);
-            }
-            return sb.ToString();
-        }
-
-        private static int GetSafeWindowWidth()
-        {
-            try { return Console.WindowWidth > 0 ? Console.WindowWidth : 80; }
-            catch { return 80; }
-        }
-
-        private static int GetSafeWindowHeight()
-        {
-            try { return Console.WindowHeight > 0 ? Console.WindowHeight : 25; }
-            catch { return 25; }
-        }
+        // 8. Interactive table menu supporting Up/Down arrow navigation, Enter, and direct number keys
         public static T SelectFromTable<T>(List<(T Value, string Key, string Description)> items) where T : notnull
         {
             int selectedIndex = 0;
@@ -290,6 +125,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             Console.CursorVisible = false;
             try
             {
+                // Draw outer side columns once before the loop to prevent flickering
                 DrawSideColumns();
 
                 while (true)
@@ -328,28 +164,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                         }
                     }
 
-                    // Собираем тот же Grid с узорами ❖ и ◈, но рисуем его через WriteWidgetInPlace без затирания боков
-                    int height = EstimateHeight(menuTable);
-                    var leftPattern = new List<string>();
-                    var rightPattern = new List<string>();
-                    for (int i = 0; i < height; i++)
-                    {
-                        if (i == 0) { leftPattern.Add("[grey]╔═╡[/] [yellow]❖[/]"); rightPattern.Add("[yellow]❖[/] [grey]╞═╗[/]"); }
-                        else if (i == height - 1) { leftPattern.Add("[grey]╚═╡[/] [yellow]❖[/]"); rightPattern.Add("[yellow]❖[/] [grey]╞═╝[/]"); }
-                        else { leftPattern.Add("[grey]║ │[/] [cyan]◈[/]"); rightPattern.Add("[cyan]◈[/] [grey]│ ║[/]"); }
-                    }
-
-                    var grid = new Grid()
-                        .AddColumn(new GridColumn().NoWrap().PadRight(1))
-                        .AddColumn(new GridColumn().NoWrap())
-                        .AddColumn(new GridColumn().NoWrap().PadLeft(1));
-
-                    grid.AddRow(
-                        new Markup(string.Join("\n", leftPattern)),
-                        menuTable,
-                        new Markup(string.Join("\n", rightPattern))
-                    );
-
+                    var grid = BuildDecoratedGrid(menuTable);
                     WriteWidgetInPlace(grid);
                     Console.WriteLine();
                     WriteWidgetInPlace(new Markup("[grey]Use ↑/↓ arrows to navigate and press Enter (or number key)[/]"));
@@ -386,13 +201,55 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                 Console.CursorVisible = true;
             }
         }
+
+        // Wraps a renderable widget inside a 3-column Grid with decorative side borders
+        private static Grid BuildDecoratedGrid(IRenderable renderable)
+        {
+            int height = EstimateHeight(renderable);
+            var leftPattern = new List<string>();
+            var rightPattern = new List<string>();
+
+            for (int i = 0; i < height; i++)
+            {
+                if (i == 0)
+                {
+                    leftPattern.Add("[grey]╔═╡[/] [yellow]❖[/]");
+                    rightPattern.Add("[yellow]❖[/] [grey]╞═╗[/]");
+                }
+                else if (i == height - 1)
+                {
+                    leftPattern.Add("[grey]╚═╡[/] [yellow]❖[/]");
+                    rightPattern.Add("[yellow]❖[/] [grey]╞═╝[/]");
+                }
+                else
+                {
+                    leftPattern.Add("[grey]║ │[/] [cyan]◈[/]");
+                    rightPattern.Add("[cyan]◈[/] [grey]│ ║[/]");
+                }
+            }
+
+            var grid = new Grid()
+                .AddColumn(new GridColumn().NoWrap().PadRight(1))
+                .AddColumn(new GridColumn().NoWrap())
+                .AddColumn(new GridColumn().NoWrap().PadLeft(1));
+
+            grid.AddRow(
+                new Markup(string.Join("\n", leftPattern)),
+                renderable,
+                new Markup(string.Join("\n", rightPattern))
+            );
+
+            return grid;
+        }
+
+        // Renders a widget centered in place without overwriting outer screen margins
         private static void WriteWidgetInPlace(IRenderable renderable)
         {
             int windowWidth = GetSafeWindowWidth();
             var options = RenderOptions.Create(AnsiConsole.Console, AnsiConsole.Profile.Capabilities);
             var lines = renderable.Render(options, Math.Max(20, windowWidth - 28));
 
-            // Считаем реальную ширину виджета по первой строке
+            // Calculate the actual maximum width of the rendered widget
             int widgetWidth = 0;
             int currentLineWidth = 0;
             foreach (var segment in lines)
@@ -422,12 +279,121 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                     Console.SetCursorPosition(leftPadding, startTop + lineIndex);
                 }
                 else
-{
+                {
                     AnsiConsole.Write(new Text(segment.Text, segment.Style));
                 }
             }
             Console.WriteLine();
         }
+
+        // Draws mirrored decorative columns along the left and right edges of the console window
+        private static void DrawSideColumns()
+        {
+            int width = GetSafeWindowWidth();
+            int height = GetSafeWindowHeight();
+
+            if (width < 75 || height < 14) return;
+
+            int savedLeft = Console.CursorLeft;
+            int savedTop = Console.CursorTop;
+
+            // 2-row margin from top (below header) and bottom so columns span nearly the full screen
+            int startTop = 2;
+            int endBottom = height - 2;
+            int totalHeight = endBottom - startTop;
+
+            var columnLines = new List<string>
+            {
+                "[grey]╔══════╗[/]",
+                "[grey]║[/] [cyan]▀▄▄▀[/] [grey]║[/]",
+                "[grey]╠══════╣[/]"
+            };
+
+            // Dynamically generate the middle section based on current window height
+            int middleHeight = totalHeight - 6; // Subtract 3 top and 3 bottom rows
+            for (int i = 0; i < middleHeight; i++)
+            {
+                if (i == middleHeight / 2)
+                {
+                    columnLines.Add("[grey]║[/] [yellow]❖  ❖[/] [grey]║[/]");
+                }
+                else if (i % 4 == 1)
+                {
+                    columnLines.Add("[grey]║[/] [cyan]◄[/][yellow]╬╬[/][cyan]►[/] [grey]║[/]");
+                }
+                else
+                {
+                    columnLines.Add("[grey]║[/]  [yellow]║║[/]  [grey]║[/]");
+                }
+            }
+
+            columnLines.Add("[grey]╠══════╣[/]");
+            columnLines.Add("[grey]║[/] [cyan]▄▀▀▄[/] [grey]║[/]");
+            columnLines.Add("[grey]╚══════╝[/]");
+
+            int leftMargin = 3;
+            int rightMargin = width - 11;
+
+            for (int i = 0; i < columnLines.Count; i++)
+            {
+                Console.SetCursorPosition(leftMargin, startTop + i);
+                AnsiConsole.Markup(columnLines[i]);
+
+                Console.SetCursorPosition(rightMargin, startTop + i);
+                AnsiConsole.Markup(columnLines[i]);
+            }
+
+            Console.SetCursorPosition(savedLeft, savedTop);
+        }
+
+        // Estimates the rendered line height of a Spectre.Console widget
+        private static int EstimateHeight(IRenderable renderable)
+        {
+            var options = RenderOptions.Create(AnsiConsole.Console, AnsiConsole.Profile.Capabilities);
+            var segments = renderable.Render(options, Math.Max(20, GetSafeWindowWidth() - 30));
+            int lines = 1;
+            foreach (var segment in segments)
+            {
+                if (segment.IsLineBreak) lines++;
+            }
+            return Math.Max(2, lines);
+        }
+
+        // Strips Spectre.Console markup tags to measure plain text length
+        private static string RemoveMarkupTags(string text)
+        {
+            var sb = new StringBuilder(text.Length);
+            bool insideTag = false;
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                if (c == '[')
+                {
+                    if (i + 1 < text.Length && text[i + 1] == '[') { sb.Append('['); i++; continue; }
+                    insideTag = true;
+                    continue;
+                }
+                if (c == ']' && insideTag) { insideTag = false; continue; }
+                if (!insideTag) sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
+        // Safely retrieves the current console window width with a fallback default
+        private static int GetSafeWindowWidth()
+        {
+            try { return Console.WindowWidth > 0 ? Console.WindowWidth : 80; }
+            catch { return 80; }
+        }
+
+        // Safely retrieves the current console window height with a fallback default
+        private static int GetSafeWindowHeight()
+        {
+            try { return Console.WindowHeight > 0 ? Console.WindowHeight : 25; }
+            catch { return 25; }
+        }
+
+        // Custom exception thrown when the user presses ESC to abort an input operation
         public class OperationCancelledException : Exception { }
     }
 }
