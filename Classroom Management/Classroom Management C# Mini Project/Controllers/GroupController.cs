@@ -54,7 +54,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 ConsoleUI.WriteWidget(menuTable);
                 ConsoleUI.WriteLine();
 
-                string choice = ConsoleUI.Ask("Select an option: ");
+                string choice = ConsoleUI.Ask("Select an option: ", allowCancel: false);
                 ConsoleUI.WriteLine();
 
                 if (Enum.TryParse(choice, out EnumGroup selectedOption))
@@ -108,7 +108,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                         }
                     catch (OperationCancelledException)
                     {
-                        // Пользователь нажал ESC — сразу идём на Pause() и возвращаемся в меню
+                        // if esc return to menu
                     }
 
                     ConsoleUI.Pause();

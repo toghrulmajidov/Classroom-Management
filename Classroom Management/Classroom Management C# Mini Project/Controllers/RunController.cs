@@ -39,7 +39,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 ConsoleUI.WriteWidget(menuTable);
                 ConsoleUI.WriteLine();
 
-                string choice = ConsoleUI.Ask("Select an Option: ");
+                string choice = ConsoleUI.Ask("Select an Option: ", allowCancel: false);
                 ConsoleUI.WriteLine();
 
                 if (Enum.TryParse(choice, out EnumRun selectedOption))
