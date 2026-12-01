@@ -255,24 +255,57 @@ namespace Service.GroupService
             return groups?.Where(g => g != null).ToList() ?? new List<Group>();
         }
 
-        public List<Group> GetGroupsbyTeacherandRoomId(string teacher, int roomId)
+        public List<Group> GetGroupsbyTeacherandRoomId(string? teacher, int? roomId)
         {
-            if (roomId < 0)
+            bool hasTeacher = !string.IsNullOrWhiteSpace(teacher);
+            bool hasRoomId = roomId.HasValue;
+
+            if (!hasTeacher && !hasRoomId)
             {
-                throw new ArgumentOutOfRangeException(nameof(roomId), "Room Id cannot be negative.");
+                throw new ArgumentException("At least Teacher Name or Room Id must be provided.");
             }
 
-            if (string.IsNullOrWhiteSpace(teacher))
+            if (hasTeacher && teacher!.Trim().Any(c => !char.IsLetter(c) && c != ' '))
+            {
+                throw new ArgumentException("Teacher name can only contain letters and spaces.", nameof(teacher));
+            }
+
+            if (hasRoomId)
+            {
+                if (roomId!.Value < 0)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(roomId), "Room Id cannot be negative.");
+                }
+
+                Room room = _specificRoomRepo.GetById(roomId.Value);
+                if (room is null)
+                {
+                    throw new NotFoundException($"No Room found with Id {roomId.Value}.");
+                }
+            }
+
+            var allGroups = _groupRepo.GetAll();
+            if (allGroups is null || allGroups.Count == 0)
             {
                 return new List<Group>();
             }
 
-            var normalized = teacher.Trim();
-            return _groupRepo.SearchCondition(x =>
-                x != null &&
-                !string.IsNullOrWhiteSpace(x.Teacher) &&
-                x.Teacher.Trim().Equals(normalized, StringComparison.OrdinalIgnoreCase) &&
-                x.RoomId == roomId) ?? new List<Group>();
+            IEnumerable<Group> query = allGroups.Where(g => g != null);
+
+            if (hasTeacher)
+            {
+                string normalizedTeacher = teacher!.Trim();
+                query = query.Where(g =>
+                    !string.IsNullOrWhiteSpace(g.Teacher) &&
+                    g.Teacher.Trim().Equals(normalizedTeacher, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (hasRoomId)
+            {
+                query = query.Where(g => g.RoomId == roomId!.Value);
+            }
+
+            return query.ToList();
         }
     }
 }

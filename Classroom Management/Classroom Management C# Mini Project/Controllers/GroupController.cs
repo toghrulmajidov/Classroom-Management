@@ -90,7 +90,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                                 ExecuteGetGroupsbyRoomName();
                                 break;
                             case EnumGroup.GroupsByTeacherAndRoomId:
-                                ExecuteGetGroupsbyTeacherandRoomId();
+                                ExecuteGetGroupsByTeacherAndRoomId();
                                 break;
                             case EnumGroup.Exit:
                                 ConsoleUI.WriteLine("[yellow]Going back...[/]");
@@ -658,48 +658,59 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             ConsoleUI.WriteLine();
         }
 
-        private void ExecuteGetGroupsbyTeacherandRoomId()
+        private void ExecuteGetGroupsByTeacherAndRoomId()
         {
-            ConsoleUI.WriteHeader("GROUPS BY TEACHER AND ROOM");
+            ConsoleUI.WriteHeader("FILTER GROUPS BY TEACHER & ROOM ID", showCancelHint: true);
 
+        SearchStart:
         Tc:
-            string inputTeacher = ConsoleUI.Ask("Enter Teacher Name: ");
-            if (string.IsNullOrWhiteSpace(inputTeacher) || inputTeacher.Any(c => !char.IsLetter(c) && c != ' '))
+            string teacherInput = ConsoleUI.Ask("Enter Teacher Name [grey](or press Enter to search only by Room)[/]: ");
+            if (!string.IsNullOrWhiteSpace(teacherInput) && teacherInput.Any(c => !char.IsLetter(c) && c != ' '))
             {
-                ConsoleUI.WriteError("Invalid input. Only letters and spaces are allowed.");
+                ConsoleUI.WriteError("Invalid input. Teacher Name can only contain letters and spaces.");
                 goto Tc;
             }
+            string? teacher = string.IsNullOrWhiteSpace(teacherInput) ? null : teacherInput.Trim();
             ConsoleUI.WriteLine();
 
         RoomId:
-            string strRoomId = ConsoleUI.Ask("Enter Room Id: ");
-            if (string.IsNullOrWhiteSpace(strRoomId) || !int.TryParse(strRoomId, out int roomId) || roomId < 0)
+            string roomIdInput = ConsoleUI.Ask("Enter Room Id [grey](or press Enter to search only by Teacher)[/]: ");
+            int? roomId = null;
+            if (!string.IsNullOrWhiteSpace(roomIdInput))
             {
-                ConsoleUI.WriteError("Enter a valid number (0 or greater).");
-                goto RoomId;
+                if (!int.TryParse(roomIdInput, out int parsedRoomId) || parsedRoomId < 0)
+                {
+                    ConsoleUI.WriteError("Enter a valid number (0 or greater).");
+                    goto RoomId;
+                }
+                roomId = parsedRoomId;
             }
             ConsoleUI.WriteLine();
 
-            List<Group> groups;
+            if (teacher is null && roomId is null)
+            {
+                ConsoleUI.WriteError("You must enter at least a Teacher Name or a Room Id!");
+                ConsoleUI.WriteLine();
+                goto SearchStart;
+            }
+
             try
             {
-                groups = _groupService.GetGroupsbyTeacherandRoomId(inputTeacher, roomId);
+                var results = _groupService.GetGroupsbyTeacherandRoomId(teacher, roomId);
+                if (results is null || results.Count == 0)
+                {
+                    ConsoleUI.WriteError("No groups found matching your criteria.");
+                    ConsoleUI.WriteLine();
+                    return;
+                }
+
+                PrintGroups(results);
             }
             catch (Exception ex)
             {
                 ConsoleUI.WriteError(ex.Message);
-                ConsoleUI.WriteLine();
-                return;
             }
 
-            if (groups is null || groups.Count == 0)
-            {
-                ConsoleUI.WriteError($"No groups found for Teacher '{inputTeacher}' and Room Id {roomId}.");
-                ConsoleUI.WriteLine();
-                return;
-            }
-
-            PrintGroups(groups);
             ConsoleUI.WriteLine();
         }
 
