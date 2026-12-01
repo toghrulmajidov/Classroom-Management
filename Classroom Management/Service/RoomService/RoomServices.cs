@@ -30,6 +30,11 @@ namespace Service.RoomService
                 throw new ArgumentException("Room name cannot be empty.", nameof(newRoom));
             }
 
+            if (newRoom.RoomName.Trim().Any(c => !char.IsLetter(c) && c != ' '))
+            {
+                throw new ArgumentException("Room name can only contain letters and spaces.");
+            }
+
             string normalizedName = newRoom.RoomName.Trim();
             List<Room> rooms = _roomRepo.GetAll() ?? new List<Room>();
 
@@ -88,8 +93,7 @@ namespace Service.RoomService
 
             return _roomRepo.SearchCondition(x =>
                 x != null &&
-                x.Capacity >= cap - 2 &&
-                x.Capacity <= cap + 2) ?? new List<Room>();
+                x.Capacity == cap) ?? new List<Room>();
         }
 
         public List<Room> GetRoomsByFloor(int floor)
@@ -143,7 +147,7 @@ namespace Service.RoomService
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                return new List<Room>();
+                return GetAllRooms();
             }
 
             string normalized = name.Trim();
@@ -175,6 +179,11 @@ namespace Service.RoomService
             if (string.IsNullOrWhiteSpace(updatedRoom.RoomName))
             {
                 throw new ArgumentException("Room name cannot be empty.", nameof(updatedRoom));
+            }
+
+            if (updatedRoom.RoomName.Trim().Any(c => !char.IsLetter(c) && c != ' '))
+            {
+                throw new ArgumentException("Room name can only contain letters and spaces.");
             }
 
             string normalizedName = updatedRoom.RoomName.Trim();

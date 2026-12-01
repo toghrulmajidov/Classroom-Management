@@ -86,7 +86,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                                 ExecuteGetByNameOrFloor();
                                 break;
                             case EnumRoom.SearchName:
-                                ExecuteSearchByName();
+                                ExecuteSearchRoomsByName();
                                 break;
                             case EnumRoom.Exit:
                                 ConsoleUI.WriteLine("[yellow]Going back...[/]");
@@ -116,12 +116,11 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         Name:
             string inputName = ConsoleUI.Ask("Enter Room Name: ");
-            if (string.IsNullOrWhiteSpace(inputName) || inputName.Any(c => !char.IsLetterOrDigit(c) && c != ' ' && c != '-'))
+            if (string.IsNullOrWhiteSpace(inputName) || inputName.Any(c => !char.IsLetter(c) && c != ' '))
             {
-                ConsoleUI.WriteError("Invalid input. Only letters, digits, spaces, and '-' are allowed.");
+                ConsoleUI.WriteError("Invalid input. Room Name can only contain letters and spaces (no digits).");
                 goto Name;
             }
-            ConsoleUI.WriteLine();
 
         Cap:
             string inputCap = ConsoleUI.Ask("Enter Capacity: ");
@@ -212,7 +211,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             {
                 finalName = existingRoom.RoomName;
             }
-            else if (inputName.Any(c => !char.IsLetterOrDigit(c) && c != ' ' && c != '-'))
+            else if (string.IsNullOrWhiteSpace(inputName) || inputName.Any(c => !char.IsLetter(c) && c != ' '))
             {
                 ConsoleUI.WriteError("Invalid input. Try again.");
                 goto NameInput;
@@ -533,28 +532,29 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             ConsoleUI.WriteLine();
         }
 
-        private void ExecuteSearchByName()
+        private void ExecuteSearchRoomsByName()
         {
-            ConsoleUI.WriteHeader("SEARCH ROOMS BY NAME");
+            ConsoleUI.WriteHeader("SEARCH ROOMS BY NAME", showCancelHint: true);
 
-        Name:
-            string name = ConsoleUI.Ask("Enter Room Name: ");
-            if (string.IsNullOrWhiteSpace(name) || name.Any(c => !char.IsLetterOrDigit(c) && c != ' ' && c != '-'))
+        Search:
+            string input = ConsoleUI.Ask("Enter Room Name to search [grey](or press Enter to show all)[/]: ");
+            if (!string.IsNullOrWhiteSpace(input) && input.Any(c => !char.IsLetterOrDigit(c) && c != ' ' && c != '-'))
             {
                 ConsoleUI.WriteError("Invalid input. Only letters, digits, spaces, and '-' are allowed.");
-                goto Name;
+                goto Search;
             }
             ConsoleUI.WriteLine();
 
             try
             {
-                List<Room> rooms = _roomService.SearchRoomsByName(name);
-                PrintRooms(rooms, $"No rooms found with name '{name}'.");
+                var results = _roomService.SearchRoomsByName(input);
+                PrintRooms(results, string.IsNullOrWhiteSpace(input)
+                    ? "No rooms found in the system."
+                    : $"No rooms found matching '{Markup.Escape(input.Trim())}'.");
             }
             catch (Exception ex)
             {
-                NotFoundException shortEx = new NotFoundException(ex.Message);
-                ConsoleUI.WriteError(shortEx.Message);
+                ConsoleUI.WriteError(ex.Message);
             }
 
             ConsoleUI.WriteLine();
