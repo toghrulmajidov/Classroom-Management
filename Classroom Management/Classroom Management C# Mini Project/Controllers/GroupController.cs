@@ -5,6 +5,9 @@ using Service.GroupService.Interfaces;
 using Service.Helpers.Exceptions;
 using Service.RoomService.Interfaces;
 using Spectre.Console;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using static Classroom_Management_C__Mini_Project.Helpers.ConsoleUI;
 
 namespace Classroom_Management_C__Mini_Project.Controllers
@@ -22,99 +25,79 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         public void GroupMenu()
         {
+            var menuItems = new List<(EnumGroup Value, string Key, string Description)>
+            {
+                (EnumGroup.Create, "1", "Create Group"),
+                (EnumGroup.Update, "2", "Update Group"),
+                (EnumGroup.Delete, "3", "Delete Group"),
+                (EnumGroup.GetAll, "4", "Get All Groups"),
+                (EnumGroup.ById, "5", "Get Group by Id"),
+                (EnumGroup.ByTeacher, "6", "Get Groups by Teacher"),
+                (EnumGroup.ByRoomId, "7", "Get Groups by Room Id"),
+                (EnumGroup.ByName, "8", "Search Groups by Name"),
+                (EnumGroup.RoomWithGroups, "9", "Get Groups with Rooms"),
+                (EnumGroup.GroupsByRoomName, "10", "Get Groups and Room Names"),
+                (EnumGroup.GroupsByTeacherAndRoomId, "11", "Get Groups by Teacher and Room"),
+                (EnumGroup.Exit, "0", "Back")
+            };
+
             while (true)
             {
                 Console.Clear();
                 ConsoleUI.WriteHeader("GROUP MENU");
 
-                var menuTable = new Table()
-                    .Border(TableBorder.Rounded)
-                    .BorderColor(Color.Grey)
-                    .HideHeaders();
-
-                menuTable.AddColumn("Option");
-                menuTable.AddColumn("Description");
-
-                menuTable.AddRow("[yellow]1[/]", "[cyan]Create Group[/]");
-                menuTable.AddRow("[yellow]2[/]", "[cyan]Update Group[/]");
-                menuTable.AddRow("[yellow]3[/]", "[cyan]Delete Group[/]");
-                menuTable.AddRow("[yellow]4[/]", "[cyan]Get All Groups[/]");
-                menuTable.AddRow("[yellow]5[/]", "[cyan]Get Group by Id[/]");
-                menuTable.AddRow("[yellow]6[/]", "[cyan]Get Groups by Teacher[/]");
-                menuTable.AddRow("[yellow]7[/]", "[cyan]Get Groups by Room Id[/]");
-                menuTable.AddRow("[yellow]8[/]", "[cyan]Search Groups by Name[/]");
-                menuTable.AddRow("[yellow]9[/]", "[cyan]Get Groups with Rooms[/]");
-                menuTable.AddRow("[yellow]10[/]", "[cyan]Get Groups and Room Names[/]");
-                menuTable.AddRow("[yellow]11[/]", "[cyan]Get Groups by Teacher and Room[/]");
-                menuTable.AddRow("[red]0[/]", "Back");
-
-                ConsoleUI.WriteWidget(menuTable);
+                EnumGroup selectedOption = ConsoleUI.SelectFromTable(menuItems);
                 ConsoleUI.WriteLine();
 
-                string choice = ConsoleUI.Ask("Select an option: ", allowCancel: false);
-                ConsoleUI.WriteLine();
-
-                if (Enum.TryParse(choice, out EnumGroup selectedOption))
+                try
                 {
-                    try {
-                        switch (selectedOption)
-                        {
-                            case EnumGroup.Create:
-                                ExecuteCreate();
-                                break;
-                            case EnumGroup.Update:
-                                ExecuteUpdate();
-                                break;
-                            case EnumGroup.Delete:
-                                ExecuteDelete();
-                                break;
-                            case EnumGroup.GetAll:
-                                ExecuteGetAll();
-                                break;
-                            case EnumGroup.ById:
-                                ExecuteGetGroupById();
-                                break;
-                            case EnumGroup.ByTeacher:
-                                ExecuteGetAllGroupsbyTeacher();
-                                break;
-                            case EnumGroup.ByRoomId:
-                                ExecuteGetAllGroupsbyRoomId();
-                                break;
-                            case EnumGroup.ByName:
-                                ExecuteSearchGroupsByName();
-                                break;
-                            case EnumGroup.RoomWithGroups:
-                                ExecuteGetRoomWithGroups();
-                                break;
-                            case EnumGroup.GroupsByRoomName:
-                                ExecuteGetGroupsbyRoomName();
-                                break;
-                            case EnumGroup.GroupsByTeacherAndRoomId:
-                                ExecuteGetGroupsByTeacherAndRoomId();
-                                break;
-                            case EnumGroup.Exit:
-                                ConsoleUI.WriteLine("[yellow]Going back...[/]");
-                                ConsoleUI.Pause();
-                                return;
-                            default:
-                                ConsoleUI.Pause("[red]Invalid option![/] [grey]Press any key to try again.[/]");
-                                continue;
-                        }
-
-                        
-                        }
-                    catch (OperationCancelledException)
+                    switch (selectedOption)
                     {
-                        // if esc return to menu
+                        case EnumGroup.Create:
+                            ExecuteCreate();
+                            break;
+                        case EnumGroup.Update:
+                            ExecuteUpdate();
+                            break;
+                        case EnumGroup.Delete:
+                            ExecuteDelete();
+                            break;
+                        case EnumGroup.GetAll:
+                            ExecuteGetAll();
+                            break;
+                        case EnumGroup.ById:
+                            ExecuteGetGroupById();
+                            break;
+                        case EnumGroup.ByTeacher:
+                            ExecuteGetAllGroupsbyTeacher();
+                            break;
+                        case EnumGroup.ByRoomId:
+                            ExecuteGetAllGroupsbyRoomId();
+                            break;
+                        case EnumGroup.ByName:
+                            ExecuteSearchGroupsByName();
+                            break;
+                        case EnumGroup.RoomWithGroups:
+                            ExecuteGetRoomWithGroups();
+                            break;
+                        case EnumGroup.GroupsByRoomName:
+                            ExecuteGetGroupsbyRoomName();
+                            break;
+                        case EnumGroup.GroupsByTeacherAndRoomId:
+                            ExecuteGetGroupsByTeacherAndRoomId();
+                            break;
+                        case EnumGroup.Exit:
+                            ConsoleUI.WriteLine("[yellow]Going back...[/]");
+                            ConsoleUI.Pause();
+                            return;
                     }
-
-                    ConsoleUI.Pause();
                 }
-                else
+                catch (OperationCancelledException)
                 {
-                    ConsoleUI.Pause("[red]Invalid option![/] [grey]Press any key to try again.[/]");
+                    // if esc return to menu
                 }
 
+                ConsoleUI.Pause();
             }
         }
 
@@ -135,7 +118,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             {
                 var warningPanel = new Panel(
                     "[yellow]No rooms exist in the system yet![/]\n" +
-                    "[grey]Please return to the Main Menu (press 0) and create a Room in '1. Room Menu' first.[/]")
+                    "[grey]Please return to the Main Menu (press ESC) and create a Room in 'Room Menu' first.[/]")
                     .Header("[bold red]Action Required[/]")
                     .Border(BoxBorder.Rounded)
                     .BorderColor(Color.Yellow)
@@ -151,7 +134,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             ConsoleUI.WriteLine();
 
         Name:
-            string inputName = ConsoleUI.Ask("Enter Group Name (e.g. PA-103 or Alpha): ");
+            string inputName = ConsoleUI.Ask("Enter Group Name (e.g. PA-103): ");
             if (string.IsNullOrWhiteSpace(inputName) || !System.Text.RegularExpressions.Regex.IsMatch(inputName.Trim(), @"^[a-zA-Zа-яА-ЯёЁ]+(-[0-9]+)?$"))
             {
                 ConsoleUI.WriteError("Invalid format. Use only letters, or letters followed by '-' and digits (e.g., PA-103).");
@@ -181,8 +164,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             {
                 _groupService.CreateGroup(new Group
                 {
-                    GroupName = inputName,
-                    Teacher = inputTeacher,
+                    GroupName = inputName.Trim(),
+                    Teacher = inputTeacher.Trim(),
                     RoomId = roomId
                 });
 
@@ -206,7 +189,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         private void ExecuteDelete()
         {
-            ConsoleUI.WriteHeader("DELETE GROUP");
+            ConsoleUI.WriteHeader("DELETE GROUP", showCancelHint: true);
 
         Id:
             string strId = ConsoleUI.Ask("Enter Group Id to delete: ");
@@ -221,6 +204,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             {
                 _groupService.DeleteGroup(groupId);
                 ConsoleUI.WriteSuccess("Group deleted successfully!");
+                ConsoleUI.WriteLine();
                 try
                 {
                     var remainingGroups = _groupService.GetAllGroups();
@@ -277,7 +261,18 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 goto Id;
             }
 
-            Group existingGroup = _groupService.GetGroupById(groupId);
+            Group existingGroup;
+            try
+            {
+                existingGroup = _groupService.GetGroupById(groupId);
+            }
+            catch (Exception ex)
+            {
+                ConsoleUI.WriteError(ex.Message);
+                ConsoleUI.WriteLine();
+                return;
+            }
+
             if (existingGroup is null)
             {
                 ConsoleUI.WriteError($"Group with Id {groupId} not found.");
@@ -388,7 +383,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         private void ExecuteGetGroupById()
         {
-            ConsoleUI.WriteHeader("GET GROUP BY ID");
+            ConsoleUI.WriteHeader("GET GROUP BY ID", showCancelHint: true);
 
         Id:
             string strId = ConsoleUI.Ask("Enter Group Id: ");
@@ -424,9 +419,17 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         private void ExecuteGetAllGroupsbyTeacher()
         {
-            ConsoleUI.WriteHeader("GROUPS BY TEACHER");
+            ConsoleUI.WriteHeader("GROUPS BY TEACHER", showCancelHint: true);
 
-            var groups = _groupService.GetAllGroups();
+            List<Group> groups = null;
+            try
+            {
+                groups = _groupService.GetAllGroups();
+            }
+            catch (NotFoundException)
+            {
+            }
+
             if (groups is not null && groups.Count > 0)
             {
                 var teacherCounts = groups
@@ -460,7 +463,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             List<Group> existingGroup;
             try
             {
-                existingGroup = _groupService.GetAllGroupsbyTeacher(inputTeacher);
+                existingGroup = _groupService.GetAllGroupsbyTeacher(inputTeacher.Trim());
             }
             catch (Exception ex)
             {
@@ -471,12 +474,12 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
             if (existingGroup is null || existingGroup.Count == 0)
             {
-                ConsoleUI.WriteError($"No group found with Teacher {inputTeacher}.");
+                ConsoleUI.WriteError($"No group found with Teacher {Markup.Escape(inputTeacher.Trim())}.");
                 ConsoleUI.WriteLine();
                 return;
             }
 
-            ConsoleUI.WriteLine($"[bold cyan]{Markup.Escape(inputTeacher)}'s groups:[/]");
+            ConsoleUI.WriteLine($"[bold cyan]{Markup.Escape(inputTeacher.Trim())}'s groups:[/]");
             ConsoleUI.WriteLine();
             PrintGroups(existingGroup);
             ConsoleUI.WriteLine();
@@ -484,7 +487,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         private void ExecuteGetAllGroupsbyRoomId()
         {
-            ConsoleUI.WriteHeader("GROUPS BY ROOM ID");
+            ConsoleUI.WriteHeader("GROUPS BY ROOM ID", showCancelHint: true);
 
         Id:
             string strId = ConsoleUI.Ask("Enter Room Id: ");

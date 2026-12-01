@@ -18,59 +18,45 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         public void RunMenu()
         {
+            var menuItems = new List<(EnumRun Value, string Key, string Description)>
+    {
+        (EnumRun.Room, "1", "Room Menu"),
+        (EnumRun.Group, "2", "Group Menu"),
+        (EnumRun.Instructions, "3", "Instructions"),
+        (EnumRun.Exit, "0", "Exit")
+    };
+
             while (true)
             {
                 Console.Clear();
                 ConsoleUI.WriteHeader("CLASSROOM MANAGEMENT SYSTEM");
 
-                var menuTable = new Table()
-                    .Border(TableBorder.Rounded)
-                    .BorderColor(Color.Grey)
-                    .HideHeaders();
-
-                menuTable.AddColumn("Option");
-                menuTable.AddColumn("Description");
-
-                menuTable.AddRow("[yellow]1[/]", "[cyan]Room Menu[/]");
-                menuTable.AddRow("[yellow]2[/]", "[cyan]Group Menu[/]");
-                menuTable.AddRow("[yellow]3[/]", "[cyan]Instructions[/]");
-                menuTable.AddRow("[red]0[/]", "Exit");
-
-                ConsoleUI.WriteWidget(menuTable);
+                EnumRun selectedOption = ConsoleUI.SelectFromTable(menuItems);
                 ConsoleUI.WriteLine();
 
-                string choice = ConsoleUI.Ask("Select an Option: ", allowCancel: false);
-                ConsoleUI.WriteLine();
+                switch (selectedOption)
+                {
+                    case EnumRun.Room:
+                        Console.Clear();
+                        _roomController.RoomMenu();
+                        break;
 
-                if (Enum.TryParse(choice, out EnumRun selectedOption))
-                {
-                    switch (selectedOption)
-                    {
-                        case EnumRun.Room:
-                            Console.Clear();
-                            _roomController.RoomMenu();
-                            break;
-                        case EnumRun.Group:
-                            Console.Clear();
-                            _groupController.GroupMenu();
-                            break;
-                        case EnumRun.Instructions:
-                            ShowInstructions();
-                            ConsoleUI.Pause();
-                            break;
-                        case EnumRun.Exit:
-                            ConsoleUI.WriteLine("[green]Exiting application. Goodbye![/]");
-                            return;
-                        default:
-                            ConsoleUI.Pause("[red]Invalid option![/] [grey]Press any key to try again.[/]");
-                            break;
-                    }
-                }
-                else
-                {
-                    ConsoleUI.Pause("[red]Invalid option![/] [grey]Press any key to try again.[/]");
+                    case EnumRun.Group:
+                        Console.Clear();
+                        _groupController.GroupMenu();
+                        break;
+
+                    case EnumRun.Instructions:
+                        ShowInstructions();
+                        ConsoleUI.Pause();
+                        break;
+
+                    case EnumRun.Exit:
+                        ConsoleUI.WriteLine("[green]Exiting application. Goodbye![/]");
+                        return;
                 }
             }
+        
         }
 
         private void ShowInstructions()

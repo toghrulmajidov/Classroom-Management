@@ -282,7 +282,152 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             try { return Console.WindowHeight > 0 ? Console.WindowHeight : 25; }
             catch { return 25; }
         }
+        public static T SelectFromTable<T>(List<(T Value, string Key, string Description)> items) where T : notnull
+        {
+            int selectedIndex = 0;
+            int tableTop = Console.CursorTop;
 
+            Console.CursorVisible = false;
+            try
+            {
+                DrawSideColumns();
+
+                while (true)
+                {
+                    Console.SetCursorPosition(0, tableTop);
+
+                    var menuTable = new Table()
+                        .Border(TableBorder.Rounded)
+                        .BorderColor(Color.Grey)
+                        .HideHeaders();
+
+                    menuTable.AddColumn("Option");
+                    menuTable.AddColumn("Description");
+
+                    for (int i = 0; i < items.Count; i++)
+                    {
+                        bool isSelected = i == selectedIndex;
+                        var item = items[i];
+
+                        string keyColor = item.Key == "0" ? "red" : "yellow";
+                        string descColor = item.Key == "0" ? "white" : "cyan";
+
+                        if (isSelected)
+                        {
+                            menuTable.AddRow(
+                                $"[black on cyan] > {item.Key} [/]",
+                                $"[bold cyan]{item.Description}[/]"
+                            );
+                        }
+                        else
+                        {
+                            menuTable.AddRow(
+                                $"[{keyColor}]   {item.Key} [/]",
+                                $"[{descColor}]{item.Description}[/]"
+                            );
+                        }
+                    }
+
+                    // Собираем тот же Grid с узорами ❖ и ◈, но рисуем его через WriteWidgetInPlace без затирания боков
+                    int height = EstimateHeight(menuTable);
+                    var leftPattern = new List<string>();
+                    var rightPattern = new List<string>();
+                    for (int i = 0; i < height; i++)
+                    {
+                        if (i == 0) { leftPattern.Add("[grey]╔═╡[/] [yellow]❖[/]"); rightPattern.Add("[yellow]❖[/] [grey]╞═╗[/]"); }
+                        else if (i == height - 1) { leftPattern.Add("[grey]╚═╡[/] [yellow]❖[/]"); rightPattern.Add("[yellow]❖[/] [grey]╞═╝[/]"); }
+                        else { leftPattern.Add("[grey]║ │[/] [cyan]◈[/]"); rightPattern.Add("[cyan]◈[/] [grey]│ ║[/]"); }
+                    }
+
+                    var grid = new Grid()
+                        .AddColumn(new GridColumn().NoWrap().PadRight(1))
+                        .AddColumn(new GridColumn().NoWrap())
+                        .AddColumn(new GridColumn().NoWrap().PadLeft(1));
+
+                    grid.AddRow(
+                        new Markup(string.Join("\n", leftPattern)),
+                        menuTable,
+                        new Markup(string.Join("\n", rightPattern))
+                    );
+
+                    WriteWidgetInPlace(grid);
+                    Console.WriteLine();
+                    WriteWidgetInPlace(new Markup("[grey]Use ↑/↓ arrows to navigate and press Enter (or number key)[/]"));
+
+                    var keyInfo = Console.ReadKey(intercept: true);
+
+                    if (keyInfo.Key == ConsoleKey.UpArrow)
+                    {
+                        selectedIndex = (selectedIndex - 1 + items.Count) % items.Count;
+                    }
+                    else if (keyInfo.Key == ConsoleKey.DownArrow)
+                    {
+                        selectedIndex = (selectedIndex + 1) % items.Count;
+                    }
+                    else if (keyInfo.Key == ConsoleKey.Enter)
+                    {
+                        Console.WriteLine();
+                        return items[selectedIndex].Value;
+                    }
+                    else
+                    {
+                        string pressedChar = keyInfo.KeyChar.ToString();
+                        int directIndex = items.FindIndex(x => x.Key.Equals(pressedChar, StringComparison.OrdinalIgnoreCase));
+                        if (directIndex != -1)
+                        {
+                            Console.WriteLine();
+                            return items[directIndex].Value;
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                Console.CursorVisible = true;
+            }
+        }
+        private static void WriteWidgetInPlace(IRenderable renderable)
+        {
+            int windowWidth = GetSafeWindowWidth();
+            var options = RenderOptions.Create(AnsiConsole.Console, AnsiConsole.Profile.Capabilities);
+            var lines = renderable.Render(options, Math.Max(20, windowWidth - 28));
+
+            // Считаем реальную ширину виджета по первой строке
+            int widgetWidth = 0;
+            int currentLineWidth = 0;
+            foreach (var segment in lines)
+            {
+                if (segment.IsLineBreak)
+                {
+                    if (currentLineWidth > widgetWidth) widgetWidth = currentLineWidth;
+                    currentLineWidth = 0;
+                }
+                else
+                {
+                    currentLineWidth += segment.CellCount();
+                }
+            }
+            if (currentLineWidth > widgetWidth) widgetWidth = currentLineWidth;
+
+            int leftPadding = Math.Max(12, (windowWidth - widgetWidth) / 2);
+            int startTop = Console.CursorTop;
+            int lineIndex = 0;
+
+            Console.SetCursorPosition(leftPadding, startTop);
+            foreach (var segment in lines)
+            {
+                if (segment.IsLineBreak)
+                {
+                    lineIndex++;
+                    Console.SetCursorPosition(leftPadding, startTop + lineIndex);
+                }
+                else
+{
+                    AnsiConsole.Write(new Text(segment.Text, segment.Style));
+                }
+            }
+            Console.WriteLine();
+        }
         public class OperationCancelledException : Exception { }
     }
 }
