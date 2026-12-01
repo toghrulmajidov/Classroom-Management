@@ -43,7 +43,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
             while (true)
             {
-                Console.Clear();
+                ConsoleUI.ClearScreen();
                 ConsoleUI.WriteHeader("GROUP MENU");
 
                 EnumGroup selectedOption = ConsoleUI.SelectFromTable(menuItems);
@@ -153,9 +153,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         Id:
             string inputId = ConsoleUI.Ask("Enter Room Id from the table above: ");
-            if (string.IsNullOrWhiteSpace(inputId) || !int.TryParse(inputId, out int roomId) || roomId < 0)
+            if (string.IsNullOrWhiteSpace(inputId) || !int.TryParse(inputId, out int roomId) || roomId <= 0)
             {
-                ConsoleUI.WriteError("Enter a valid number (0 or greater).");
+                ConsoleUI.WriteError("Enter a valid number (greater than 0).");
                 goto Id;
             }
             ConsoleUI.WriteLine();
@@ -193,9 +193,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         Id:
             string strId = ConsoleUI.Ask("Enter Group Id to delete: ");
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId) || groupId < 0)
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId) || groupId <= 0)
             {
-                ConsoleUI.WriteError("Enter a valid number (0 or greater).");
+                ConsoleUI.WriteError("Enter a valid number (greater than 0).");
                 goto Id;
             }
             ConsoleUI.WriteLine();
@@ -255,9 +255,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         Id:
             string strId = ConsoleUI.Ask("Enter Group Id to update: ");
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId) || groupId < 0)
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId) || groupId <= 0)
             {
-                ConsoleUI.WriteError("Enter a valid number (0 or greater).");
+                ConsoleUI.WriteError("Enter a valid number (greater than 0).");
                 goto Id;
             }
 
@@ -322,9 +322,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             int finalRoomId = existingGroup.RoomId;
             if (!string.IsNullOrWhiteSpace(newRoomIdStr))
             {
-                if (!int.TryParse(newRoomIdStr, out finalRoomId) || finalRoomId < 0)
+                if (!int.TryParse(newRoomIdStr, out finalRoomId) || finalRoomId <= 0)
                 {
-                    ConsoleUI.WriteError("Enter a valid number (0 or greater).");
+                    ConsoleUI.WriteError("Enter a valid number (greater than 0).");
                     goto RoomId;
                 }
             }
@@ -387,9 +387,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         Id:
             string strId = ConsoleUI.Ask("Enter Group Id: ");
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId) || groupId < 0)
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId) || groupId <= 0)
             {
-                ConsoleUI.WriteError("Enter a valid number (0 or greater).");
+                ConsoleUI.WriteError("Enter a valid number (greater than 0).");
                 goto Id;
             }
             ConsoleUI.WriteLine();
@@ -491,9 +491,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         Id:
             string strId = ConsoleUI.Ask("Enter Room Id: ");
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId < 0)
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId <= 0)
             {
-                ConsoleUI.WriteError("Enter a valid number (0 or greater).");
+                ConsoleUI.WriteError("Enter a valid number (greater than 0).");
                 goto Id;
             }
             ConsoleUI.WriteLine();
@@ -564,9 +564,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         GroupId:
             string strGroupId = ConsoleUI.Ask("Enter Group Id: ");
-            if (string.IsNullOrWhiteSpace(strGroupId) || !int.TryParse(strGroupId, out int groupId) || groupId < 0)
+            if (string.IsNullOrWhiteSpace(strGroupId) || !int.TryParse(strGroupId, out int groupId) || groupId <= 0)
             {
-                ConsoleUI.WriteError("Enter a valid number (0 or greater).");
+                ConsoleUI.WriteError("Enter a valid number (greater than 0).");
                 goto GroupId;
             }
             ConsoleUI.WriteLine();
@@ -681,9 +681,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             int? roomId = null;
             if (!string.IsNullOrWhiteSpace(roomIdInput))
             {
-                if (!int.TryParse(roomIdInput, out int parsedRoomId) || parsedRoomId < 0)
+                if (!int.TryParse(roomIdInput, out int parsedRoomId) || parsedRoomId <= 0)
                 {
-                    ConsoleUI.WriteError("Enter a valid number (0 or greater).");
+                    ConsoleUI.WriteError("Enter a valid number (greater than 0).");
                     goto RoomId;
                 }
                 roomId = parsedRoomId;

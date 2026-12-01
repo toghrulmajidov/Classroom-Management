@@ -12,7 +12,7 @@ namespace Service.GroupService
     {
         private readonly IGroupRepository _groupRepo;
         private readonly IRoomRepository _specificRoomRepo;
-        private static int newId = 0;
+        private static int newId = 1;
 
         public GroupServices(IGroupRepository repo, IRoomRepository specificRoomRepo)
         {
@@ -27,9 +27,9 @@ namespace Service.GroupService
                 throw new ArgumentNullException(nameof(newGroup));
             }
 
-            if (newGroup.RoomId < 0)
+            if (newGroup.RoomId <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(newGroup.RoomId), "Room Id cannot be negative.");
+                throw new ArgumentOutOfRangeException(nameof(newGroup.RoomId), "Room Id cannot be negative or zero.");
             }
 
             if (string.IsNullOrWhiteSpace(newGroup.GroupName))
@@ -73,9 +73,9 @@ namespace Service.GroupService
 
         public void DeleteGroup(int id)
         {
-            if (id < 0)
+            if (id <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(id), "Group Id cannot be negative.");
+                throw new ArgumentOutOfRangeException(nameof(id), "Group Id cannot be negative or zero.");
             }
 
             Group group = _groupRepo.GetById(id);
@@ -94,14 +94,14 @@ namespace Service.GroupService
                 throw new ArgumentNullException(nameof(entity));
             }
 
-            if (entity.Id < 0)
+            if (entity.Id <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(entity.Id), "Group Id cannot be negative.");
+                throw new ArgumentOutOfRangeException(nameof(entity.Id), "Group Id cannot be negative or zero.");
             }
 
-            if (entity.RoomId < 0)
+            if (entity.RoomId <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(entity.RoomId), "Room Id cannot be negative.");
+                throw new ArgumentOutOfRangeException(nameof(entity.RoomId), "Room Id cannot be negative or zero.");
             }
 
             if (string.IsNullOrWhiteSpace(entity.GroupName))
@@ -157,9 +157,9 @@ namespace Service.GroupService
 
         public Group GetGroupById(int id)
         {
-            if (id < 0)
+            if (id <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(id), "Group Id cannot be negative.");
+                throw new ArgumentOutOfRangeException(nameof(id), "Group Id cannot be negative or zero.");
             }
 
             return _groupRepo.GetById(id);
@@ -181,9 +181,9 @@ namespace Service.GroupService
 
         public List<Group> GetAllGroupsbyRoomId(int roomId)
         {
-            if (roomId < 0)
+            if (roomId <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(roomId), "Room Id cannot be negative.");
+                throw new ArgumentOutOfRangeException(nameof(roomId), "Room Id cannot be negative or zero.");
             }
 
             var blRoom = _specificRoomRepo.GetById(roomId);
@@ -218,9 +218,9 @@ namespace Service.GroupService
 
         public List<Group> GetRoomWithGroupsByGroupId(int groupId)
         {
-            if (groupId < 0)
+            if (groupId <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(groupId), "Group Id cannot be negative.");
+                throw new ArgumentOutOfRangeException(nameof(groupId), "Group Id cannot be negative or zero.");
             }
 
             Group targetGroup = _groupRepo.GetById(groupId);
@@ -272,9 +272,9 @@ namespace Service.GroupService
 
             if (hasRoomId)
             {
-                if (roomId!.Value < 0)
+                if (roomId!.Value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(roomId), "Room Id cannot be negative.");
+                    throw new ArgumentOutOfRangeException(nameof(roomId), "Room Id cannot be negative or zero.");
                 }
 
                 Room room = _specificRoomRepo.GetById(roomId.Value);

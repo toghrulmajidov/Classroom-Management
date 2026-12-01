@@ -11,7 +11,7 @@ namespace Service.RoomService
     public class RoomServices : IRoomService
     {
         private readonly IRoomRepository _roomRepo;
-        private static int _idCounter = 0;
+        private static int _idCounter = 1;
 
         public RoomServices(IRoomRepository repo)
         {
@@ -65,9 +65,9 @@ namespace Service.RoomService
 
         public void DeleteRoom(int id)
         {
-            if (id < 0)
+            if (id <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(id), "Room Id cannot be negative.");
+                throw new ArgumentOutOfRangeException(nameof(id), "Room Id cannot be negative or zero.");
             }
 
             Room room = _roomRepo.GetById(id);
@@ -86,9 +86,9 @@ namespace Service.RoomService
 
         public Room GetRoomById(int id)
         {
-            if (id < 0)
+            if (id <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(id), "Room Id cannot be negative.");
+                throw new ArgumentOutOfRangeException(nameof(id), "Room Id cannot be negative or zero.");
             }
 
             return _roomRepo.GetById(id);
@@ -175,9 +175,9 @@ namespace Service.RoomService
                 throw new ArgumentNullException(nameof(updatedRoom));
             }
 
-            if (updatedRoom.Id < 0)
+            if (updatedRoom.Id <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(updatedRoom.Id), "Room Id cannot be negative.");
+                throw new ArgumentOutOfRangeException(nameof(updatedRoom.Id), "Room Id cannot be negative or zero.");
             }
 
             if (updatedRoom.Capacity < 1 || updatedRoom.Capacity > 100)

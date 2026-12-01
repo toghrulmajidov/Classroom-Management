@@ -41,7 +41,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
             while (true)
             {
-                Console.Clear();
+                ConsoleUI.ClearScreen();
                 ConsoleUI.WriteHeader("ROOM MENU");
 
                 EnumRoom selectedOption = ConsoleUI.SelectFromTable(menuItems);
@@ -155,9 +155,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         Id:
             string strId = ConsoleUI.Ask("Enter Room Id: ");
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId < 0)
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId <= 0)
             {
-                ConsoleUI.WriteError("Enter a valid number (0 or greater).");
+                ConsoleUI.WriteError("Enter a valid number (1 or greater).");
                 goto Id;
             }
             ConsoleUI.WriteLine();
@@ -267,9 +267,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         Id:
             string strId = ConsoleUI.Ask("Enter Room Id to delete: ");
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId < 0)
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId <= 0)
             {
-                ConsoleUI.WriteError("Enter a valid number (0 or greater).");
+                ConsoleUI.WriteError("Enter a valid number (1 or greater).");
                 goto Id;
             }
             ConsoleUI.WriteLine();
@@ -376,9 +376,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         Id:
             string strId = ConsoleUI.Ask("Enter Room Id: ");
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId < 0)
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId <= 0)
             {
-                ConsoleUI.WriteError("Enter a valid number (0 or greater).");
+                ConsoleUI.WriteError("Enter a valid number (1 or greater).");
                 goto Id;
             }
             ConsoleUI.WriteLine();
