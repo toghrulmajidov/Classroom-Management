@@ -1,5 +1,6 @@
 ﻿using Classroom_Management_C__Mini_Project.Helpers;
 using Classroom_Management_C__Mini_Project.Helpers.Enums;
+using Service.Helpers;
 using Domain.Entity;
 using Service.GroupService.Interfaces;
 using Service.Helpers.Exceptions;
@@ -38,6 +39,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 (EnumGroup.GroupsByRoomName, "9", "Get Groups by Room Names"),
                 (EnumGroup.GroupsByTeacherAndRoomId, "10", "Get Groups by Teacher and Room Id"),
                 (EnumGroup.DeleteAll, "11", "Delete All Groups"),
+                (EnumGroup.Sort, "12", "Sort Groups"),
                 (EnumGroup.Exit, "0", "Back")
             };
 
@@ -85,6 +87,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                             break;
                         case EnumGroup.DeleteAll:
                             ExecuteDeleteAll();
+                            break;
+                        case EnumGroup.Sort:
+                            ExecuteSort();
                             break;
                         case EnumGroup.Exit:
                             ConsoleUI.WriteLine("[yellow]Going back...[/]");
@@ -743,6 +748,52 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
 
             ConsoleUI.WriteLine();
+        }
+
+        private void ExecuteSort()
+        {
+            ConsoleUI.WriteHeader("SORT GROUPS", showCancelHint: true);
+
+            try
+            {
+                var fieldOptions = new List<(EnumGroupSortField Value, string Key, string Description)>
+        {
+            (EnumGroupSortField.GroupName, "1", "Sort by Group Name"),
+            (EnumGroupSortField.Teacher, "2", "Sort by Teacher Name"),
+            (EnumGroupSortField.RoomName, "3", "Sort by Room Name"),
+            (EnumGroupSortField.RoomId, "4", "Sort by Room Id")
+        };
+
+                ConsoleUI.WriteLine("[bold yellow]Step 1: Choose field to sort by:[/]");
+                ConsoleUI.WriteLine();
+                EnumGroupSortField selectedField = ConsoleUI.SelectFromTable(fieldOptions, allowCancel: true);
+                ConsoleUI.WriteLine();
+
+                var directionOptions = new List<(EnumSortDirection Value, string Key, string Description)>
+        {
+            (EnumSortDirection.Ascending, "1", "Ascending (A-Z / Low to High)"),
+            (EnumSortDirection.Descending, "2", "Descending (Z-A / High to Low)")
+        };
+
+                ConsoleUI.WriteLine("[bold yellow]Step 2: Choose sort direction:[/]");
+                ConsoleUI.WriteLine();
+                EnumSortDirection selectedDirection = ConsoleUI.SelectFromTable(directionOptions, allowCancel: true);
+                ConsoleUI.WriteLine();
+
+                List<Group> sortedGroups = _groupService.SortGroups(selectedField, selectedDirection);
+                ConsoleUI.WriteLine($"[bold cyan]Sorted by {selectedField} ({selectedDirection})[/]");
+                ConsoleUI.WriteLine();
+                PrintGroups(sortedGroups);
+                ConsoleUI.WriteLine();
+            }
+            catch (ConsoleUI.OperationCancelledException)
+            {
+            }
+            catch (Exception ex)
+            {
+                ConsoleUI.WriteError(ex.Message);
+                ConsoleUI.WriteLine();
+            }
         }
 
         private void PrintGroups(List<Group> groups, int? highlightId = null)

@@ -1,4 +1,5 @@
-﻿using Domain.Entity;
+﻿using Service.Helpers;
+using Domain.Entity;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -18,5 +19,6 @@ namespace Service.GroupService.Interfaces
         List<Group> GetGroupsbyRoomName(string name);
         List<Group> GetGroupsbyTeacherandRoomId(string? teacher, int? roomId);
         void DeleteAllGroups();
+        List<Group> SortGroups(EnumGroupSortField sortField, EnumSortDirection direction);
     }
 }

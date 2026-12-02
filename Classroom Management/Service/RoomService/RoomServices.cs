@@ -1,4 +1,5 @@
-﻿using Domain.Entity;
+﻿using Service.Helpers;
+using Domain.Entity;
 using Repository.Repos;
 using Repository.Repos.Interface;
 using Service.Helpers.Exceptions;
@@ -278,6 +279,57 @@ namespace Service.RoomService
             }
 
             _roomRepo.DeleteAll();
+        }
+
+        public List<Room> SortRooms(EnumRoomSortField sortField, EnumSortDirection direction)
+        {
+            List<Room> rooms = _roomRepo.GetAll();
+            if (rooms is null || rooms.Count == 0)
+                throw new NotFoundException("No rooms found to sort.");
+
+            List<Group> allGroups = new List<Group>();
+            if (sortField == EnumRoomSortField.GroupCount)
+            {
+                try
+                {
+                    allGroups = _groupRepo.GetAll() ?? new List<Group>();
+                }
+                catch (NotFoundException)
+                {
+                    // If there is no groups , Room 0
+                }
+            }
+
+            if (sortField == EnumRoomSortField.RoomName)
+            {
+                if (direction == EnumSortDirection.Ascending)
+                    return rooms.OrderBy(r => r.RoomName).ToList();
+                else
+                    return rooms.OrderByDescending(r => r.RoomName).ToList();
+            }
+            else if (sortField == EnumRoomSortField.Capacity)
+            {
+                if (direction == EnumSortDirection.Ascending)
+                    return rooms.OrderBy(r => r.Capacity).ToList();
+                else
+                    return rooms.OrderByDescending(r => r.Capacity).ToList();
+            }
+            else if (sortField == EnumRoomSortField.Floor)
+            {
+                if (direction == EnumSortDirection.Ascending)
+                    return rooms.OrderBy(r => r.Floor).ToList();
+                else
+                    return rooms.OrderByDescending(r => r.Floor).ToList();
+            }
+            else if (sortField == EnumRoomSortField.GroupCount)
+            {
+                if (direction == EnumSortDirection.Ascending)
+                    return rooms.OrderBy(r => allGroups.Count(g => g.RoomId == r.Id)).ToList();
+                else
+                    return rooms.OrderByDescending(r => allGroups.Count(g => g.RoomId == r.Id)).ToList();
+            }
+
+            return rooms;
         }
     }
 }
