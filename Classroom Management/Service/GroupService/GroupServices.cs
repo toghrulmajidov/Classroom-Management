@@ -1,4 +1,5 @@
-﻿using Domain.Entity;
+﻿using Service.Helpers;
+using Domain.Entity;
 using Repository.Repos.Interface;
 using Service.GroupService.Interfaces;
 using Service.Helpers.Exceptions;
@@ -277,28 +278,109 @@ namespace Service.GroupService
                 }
             }
 
-            var allGroups = _groupRepo.GetAll();
+            List<Group> allGroups = _groupRepo.GetAll();
             if (allGroups is null || allGroups.Count == 0)
             {
                 return new List<Group>();
             }
 
-            IEnumerable<Group> query = allGroups.Where(g => g != null);
+            List<Group> result = new List<Group>();
+            string normalizedTeacher = hasTeacher ? teacher!.Trim() : string.Empty;
 
-            if (hasTeacher)
+            foreach (Group group in allGroups)
             {
-                string normalizedTeacher = teacher!.Trim();
-                query = query.Where(g =>
-                    !string.IsNullOrWhiteSpace(g.Teacher) &&
-                    g.Teacher.Trim().Equals(normalizedTeacher, StringComparison.OrdinalIgnoreCase));
+                if (group is null)
+                    continue;
+
+                if (hasTeacher)
+                {
+                    if (string.IsNullOrWhiteSpace(group.Teacher) ||
+                        !group.Teacher.Trim().Equals(normalizedTeacher, StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+                }
+
+                if (hasRoomId)
+                {
+                    if (group.RoomId != roomId!.Value)
+                    {
+                        continue;
+                    }
+                }
+
+                result.Add(group);
             }
 
-            if (hasRoomId)
+            return result;
+        }
+        public void DeleteAllGroups()
+        {
+            var groups = _groupRepo.GetAll();
+            if (groups is null || groups.Count == 0)
+                throw new NotFoundException("No groups found to delete.");
+
+            _groupRepo.DeleteAll();
+            newId = 1;
+        }
+
+        public List<Group> SortGroups(EnumGroupSortField sortField, EnumSortDirection direction)
+        {
+            List<Group> groups = _groupRepo.GetAll();
+            if (groups is null || groups.Count == 0)
+                throw new NotFoundException("No groups found to sort.");
+
+            List<Room> allRooms = new List<Room>();
+            try
             {
-                query = query.Where(g => g.RoomId == roomId!.Value);
+                allRooms = _specificRoomRepo.GetAll() ?? new List<Room>();
+            }
+            catch (NotFoundException)
+            {
             }
 
-            return query.ToList();
+            foreach (Group group in groups)
+            {
+                foreach (Room room in allRooms)
+                {
+                    if (room.Id == group.RoomId)
+                    {
+                        group.GroupRoom = room;
+                        break;
+                    }
+                }
+            }
+
+            if (sortField == EnumGroupSortField.GroupName)
+            {
+                if (direction == EnumSortDirection.Ascending)
+                    return groups.OrderBy(g => g.GroupName).ToList();
+                else
+                    return groups.OrderByDescending(g => g.GroupName).ToList();
+            }
+            else if (sortField == EnumGroupSortField.Teacher)
+            {
+                if (direction == EnumSortDirection.Ascending)
+                    return groups.OrderBy(g => g.Teacher).ToList();
+                else
+                    return groups.OrderByDescending(g => g.Teacher).ToList();
+            }
+            else if (sortField == EnumGroupSortField.RoomName)
+            {
+                if (direction == EnumSortDirection.Ascending)
+                    return groups.OrderBy(g => g.GroupRoom?.RoomName).ToList();
+                else
+                    return groups.OrderByDescending(g => g.GroupRoom?.RoomName).ToList();
+            }
+            else if (sortField == EnumGroupSortField.RoomId)
+            {
+                if (direction == EnumSortDirection.Ascending)
+                    return groups.OrderBy(g => g.RoomId).ToList();
+                else
+                    return groups.OrderByDescending(g => g.RoomId).ToList();
+            }
+
+            return groups;
         }
     }
 }

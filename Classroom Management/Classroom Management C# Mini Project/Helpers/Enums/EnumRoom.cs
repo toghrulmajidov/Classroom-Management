@@ -16,6 +16,8 @@ namespace Classroom_Management_C__Mini_Project.Helpers.Enums
         ByFloor,
         ByNameOrFloor,
         SearchName,
-        RoomWithGroups
+        RoomWithGroups,
+        DeleteAll = 11,
+        Sort = 12,
     }
 }

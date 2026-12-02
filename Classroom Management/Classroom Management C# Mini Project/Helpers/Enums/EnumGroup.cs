@@ -16,6 +16,8 @@ namespace Classroom_Management_C__Mini_Project.Helpers.Enums
         ByRoomId,
         ByName,
         GroupsByRoomName,
-        GroupsByTeacherAndRoomId
+        GroupsByTeacherAndRoomId,
+        DeleteAll = 11,
+        Sort = 12,
     }
 }

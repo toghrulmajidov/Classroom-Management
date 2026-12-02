@@ -1,5 +1,6 @@
 ﻿using Classroom_Management_C__Mini_Project.Helpers;
 using Classroom_Management_C__Mini_Project.Helpers.Enums;
+using Service.Helpers;
 using Domain.Entity;
 using Service.GroupService.Interfaces;
 using Service.Helpers.Exceptions;
@@ -37,6 +38,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 (EnumRoom.ByNameOrFloor, "8", "Get Rooms By Name Or Floor"),
                 (EnumRoom.SearchName, "9", "Search Rooms By Name"),
                 (EnumRoom.RoomWithGroups, "10", "Get Room with its Groups"),
+                (EnumRoom.DeleteAll, "11", "Delete All Rooms"),
+                (EnumRoom.Sort, "12", "Sort Rooms"),
                 (EnumRoom.Exit, "0", "Back")
             };
 
@@ -81,6 +84,12 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                             break;
                         case EnumRoom.RoomWithGroups:
                             ExecuteGetRoomWithGroups();
+                            break;
+                        case EnumRoom.DeleteAll:
+                            ExecuteDeleteAll();
+                            break;
+                        case EnumRoom.Sort:
+                            ExecuteSort();
                             break;
                         case EnumRoom.Exit:
                             ConsoleUI.WriteLine("[yellow]Going back...[/]");
@@ -657,6 +666,120 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             ConsoleUI.WriteLine();
         }
 
+        private void ExecuteDeleteAll()
+        {
+            ConsoleUI.WriteHeader("DELETE ALL ROOMS", showCancelHint: true);
+
+            List<Room> currentRooms = null;
+            try
+            {
+                currentRooms = _roomService.GetAllRooms();
+            }
+            catch (NotFoundException)
+            {
+            }
+
+            if (currentRooms is null || currentRooms.Count == 0)
+            {
+                ConsoleUI.WriteError("No rooms available to delete.");
+                ConsoleUI.WriteLine();
+                return;
+            }
+
+            PrintRooms(currentRooms, string.Empty);
+            ConsoleUI.WriteLine();
+
+            int linkedGroupsCount = 0;
+            try
+            {
+                var allGroups = _groupService.GetAllGroups();
+                if (allGroups != null)
+                    linkedGroupsCount = allGroups.Count;
+            }
+            catch (NotFoundException)
+            {
+            }
+
+            if (linkedGroupsCount > 0)
+            {
+                ConsoleUI.WriteLine($"[bold yellow]Warning:[/] Deleting all rooms will also delete [cyan]{linkedGroupsCount}[/] assigned group(s)!");
+            }
+
+        Confirm:
+            string confirm = ConsoleUI.Ask($"Are you sure you want to delete ALL [cyan]{currentRooms.Count}[/] room(s)? (y/n): ");
+            if (confirm.Equals("n", StringComparison.OrdinalIgnoreCase))
+            {
+                ConsoleUI.WriteLine("[yellow]Deletion cancelled.[/]");
+                ConsoleUI.WriteLine();
+                return;
+            }
+            if (!confirm.Equals("y", StringComparison.OrdinalIgnoreCase))
+            {
+                ConsoleUI.WriteError("Please enter 'y' for yes or 'n' for no.");
+                goto Confirm;
+            }
+
+            try
+            {
+                _roomService.DeleteAllRooms();
+                ConsoleUI.WriteSuccess("All rooms have been deleted successfully!");
+            }
+            catch (Exception ex)
+            {
+                ConsoleUI.WriteError(ex.Message);
+            }
+
+            ConsoleUI.WriteLine();
+        }
+
+        private void ExecuteSort()
+        {
+            ConsoleUI.WriteHeader("SORT ROOMS", showCancelHint: true);
+
+            try
+            {
+                var fieldOptions = new List<(EnumRoomSortField Value, string Key, string Description)>
+        {
+            (EnumRoomSortField.RoomName, "1", "Sort by Room Name"),
+            (EnumRoomSortField.Capacity, "2", "Sort by Capacity"),
+            (EnumRoomSortField.Floor, "3", "Sort by Floor"),
+            (EnumRoomSortField.GroupCount, "4", "Sort by Group Count")
+        };
+
+                ConsoleUI.WriteLine("[bold yellow]Step 1: Choose field to sort by:[/]");
+                ConsoleUI.WriteLine();
+                EnumRoomSortField selectedField = ConsoleUI.SelectFromTable(fieldOptions, allowCancel: true);
+                ConsoleUI.WriteLine();
+
+                var directionOptions = new List<(EnumSortDirection Value, string Key, string Description)>
+        {
+            (EnumSortDirection.Ascending, "1", "Ascending (A-Z / Low to High)"),
+            (EnumSortDirection.Descending, "2", "Descending (Z-A / High to Low)")
+        };
+
+                ConsoleUI.WriteLine("[bold yellow]Step 2: Choose sort direction:[/]");
+                ConsoleUI.WriteLine();
+                EnumSortDirection selectedDirection = ConsoleUI.SelectFromTable(directionOptions, allowCancel: true);
+                ConsoleUI.WriteLine();
+
+                List<Room> sortedRooms = _roomService.SortRooms(selectedField, selectedDirection);
+                bool showGroupCount = selectedField == EnumRoomSortField.GroupCount;
+
+                ConsoleUI.WriteLine($"[bold cyan]Sorted by {selectedField} ({selectedDirection})[/]");
+                ConsoleUI.WriteLine();
+                PrintRooms(sortedRooms, "No rooms found.", showGroupCount: showGroupCount);
+                ConsoleUI.WriteLine();
+            }
+            catch (ConsoleUI.OperationCancelledException)
+            {
+            }
+            catch (Exception ex)
+            {
+                ConsoleUI.WriteError(ex.Message);
+                ConsoleUI.WriteLine();
+            }
+        }
+
         private static void PrintRoomGroups(List<Group> groups)
         {
             var table = new Table()
@@ -680,22 +803,39 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             ConsoleUI.WriteWidget(table);
         }
 
-        private static void PrintRooms(List<Room> rooms, string emptyMessage, int? highlightId = null)
+        private void PrintRooms(List<Room> rooms, string emptyMessage, int? highlightId = null, bool showGroupCount = false)
         {
             if (rooms is null || rooms.Count == 0)
             {
-                ConsoleUI.WriteError(emptyMessage);
+                ConsoleUI.WriteError(string.IsNullOrWhiteSpace(emptyMessage) ? "No rooms found." : emptyMessage);
                 return;
+            }
+
+            List<Group> allGroups = new List<Group>();
+            if (showGroupCount)
+            {
+                try
+                {
+                    allGroups = _groupService.GetAllGroups() ?? new List<Group>();
+                }
+                catch (NotFoundException)
+                {
+                }
             }
 
             var table = new Table()
                 .Border(TableBorder.Rounded)
                 .BorderColor(Color.Grey);
 
-            table.AddColumn("[bold yellow]Id[/]");
-            table.AddColumn("[bold yellow]Room Name[/]");
-            table.AddColumn("[bold yellow]Capacity[/]");
-            table.AddColumn("[bold yellow]Floor[/]");
+            table.AddColumn("[bold cyan]Id[/]");
+            table.AddColumn("[bold cyan]Room Name[/]");
+            table.AddColumn("[bold cyan]Capacity[/]");
+            table.AddColumn("[bold cyan]Floor[/]");
+
+            if (showGroupCount)
+            {
+                table.AddColumn("[bold cyan]Group Count[/]");
+            }
 
             foreach (var room in rooms)
             {
@@ -703,33 +843,31 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
                 bool isHighlighted = highlightId.HasValue && room.Id == highlightId.Value;
 
-                if (isHighlighted)
+                string idText = isHighlighted ? $"[bold green]{room.Id}[/]" : room.Id.ToString();
+                string nameText = isHighlighted ? $"[bold green]{Markup.Escape(room.RoomName)}[/]" : Markup.Escape(room.RoomName);
+                string capText = isHighlighted ? $"[bold green]{room.Capacity}[/]" : room.Capacity.ToString();
+                string floorText = isHighlighted ? $"[bold green]{room.Floor}[/]" : room.Floor.ToString();
+
+                if (showGroupCount)
                 {
-                    table.AddRow(
-                        $"[bold green]★ {room.Id}[/]",
-                        $"[bold green]{Markup.Escape(room.RoomName)}[/]",
-                        $"[bold green]{room.Capacity}[/]",
-                        $"[bold green]{room.Floor}[/]"
-                    );
+                    int count = allGroups.Count(g => g != null && g.RoomId == room.Id);
+                    string countText = count > 0 ? $"[green]{count}[/]" : "[grey]0[/]";
+
+                    table.AddRow(idText, nameText, capText, floorText, countText);
                 }
                 else
                 {
-                    table.AddRow(
-                        $"[yellow]{room.Id}[/]",
-                        $"[cyan]{Markup.Escape(room.RoomName)}[/]",
-                        room.Capacity.ToString(),
-                        room.Floor.ToString()
-                    );
+                    table.AddRow(idText, nameText, capText, floorText);
                 }
             }
 
             ConsoleUI.WriteWidget(table);
         }
 
-        private static void PrintRoom(Room room, int? highlightId = null)
+        private void PrintRoom(Room room, int? highlightId = null)
         {
             if (room is null) return;
-            PrintRooms(new List<Room> { room }, string.Empty, highlightId);
+            PrintRooms(new List<Room> { room }, "No room found.", highlightId);
         }
     }
 }

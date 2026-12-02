@@ -1,4 +1,5 @@
-﻿using Domain.Entity;
+﻿using Service.Helpers;
+using Domain.Entity;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -17,5 +18,7 @@ namespace Service.RoomService.Interfaces
         List<Room> SearchRoomsByName(string name);
         List<Room> GetRoomsByNameOrFloor(string cond , string input);
         List<Group> GetRoomWithGroupsByRoomId(int roomId);
+        void DeleteAllRooms();
+        List<Room> SortRooms(EnumRoomSortField sortField, EnumSortDirection direction);
     }
 }

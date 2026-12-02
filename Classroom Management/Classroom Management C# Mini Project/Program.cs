@@ -17,7 +17,6 @@ IGroupService groupService = new GroupServices(groupRepository, roomRepository);
 // Initialize controllers
 RoomController roomController = new RoomController(roomService, groupService);
 GroupController groupController = new GroupController(groupService, roomService);
-RunController mainController = new RunController(roomController, groupController);
-
+RunController mainController = new RunController(roomController, groupController, roomService, groupService);
 // Run main menu
 mainController.RunMenu();

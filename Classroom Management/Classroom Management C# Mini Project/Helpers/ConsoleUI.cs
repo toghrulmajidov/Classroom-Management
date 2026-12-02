@@ -145,8 +145,8 @@ namespace Classroom_Management_C__Mini_Project.Helpers
         // 7. Displays a centered red error message
         public static void WriteError(string message) => WriteLine($"[red]{Markup.Escape(message)}[/]");
 
-        // 8. Interactive table menu supporting Up/Down arrow navigation, Enter, and multi-digit number keys (e.g., 10, 11)
-        public static T SelectFromTable<T>(List<(T Value, string Key, string Description)> items) where T : notnull
+        // 8. Interactive table menu supporting Up/Down arrow navigation, Enter, multi-digit number keys, and optional ESC cancel
+        public static T SelectFromTable<T>(List<(T Value, string Key, string Description)> items, bool allowCancel = false) where T : notnull
         {
             int selectedIndex = 0;
             int tableTop = Console.CursorTop;
@@ -156,12 +156,18 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             Console.CursorVisible = false;
             try
             {
-                // Reset and draw outer side columns once when the menu opens
-                _columnsStartTop = -1;
-                _columnsBottomRow = -1;
-                _lastCursorTop = -1;
-                _columnPatternStep = 0;
-                DrawSideColumns();
+                // Draw outer side columns if not yet present, otherwise extend existing ones downward
+                if (_columnsStartTop < 0)
+                {
+                    _columnsBottomRow = -1;
+                    _lastCursorTop = -1;
+                    _columnPatternStep = 0;
+                    DrawSideColumns();
+                }
+                else
+                {
+                    ExtendSideColumnsIfNeeded();
+                }
 
                 while (true)
                 {
@@ -203,6 +209,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                     WriteWidgetInPlace(grid);
                     Console.WriteLine();
                     WriteWidgetInPlace(new Markup("[grey]Use ↑/↓ arrows to navigate and press Enter (or number key)[/]"));
+                    ExtendSideColumnsIfNeeded();
 
                     // If a prefix like "1" is waiting for a second digit (e.g., "10", "11"), wait briefly before auto-confirming "1"
                     if (keyBuffer.Length > 0)
@@ -236,7 +243,15 @@ namespace Classroom_Management_C__Mini_Project.Helpers
 
                     var keyInfo = Console.ReadKey(intercept: true);
 
-                    if (keyInfo.Key == ConsoleKey.UpArrow)
+                    if (allowCancel && keyInfo.Key == ConsoleKey.Escape)
+                    {
+                        keyBuffer.Clear();
+                        Console.WriteLine();
+                        Console.WriteLine();
+                        WriteLine("[yellow]Operation cancelled. Returning to menu...[/]");
+                        throw new OperationCancelledException();
+                    }
+                    else if (keyInfo.Key == ConsoleKey.UpArrow)
                     {
                         keyBuffer.Clear();
                         selectedIndex = (selectedIndex - 1 + items.Count) % items.Count;

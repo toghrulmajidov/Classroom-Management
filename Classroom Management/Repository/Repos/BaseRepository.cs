@@ -62,5 +62,10 @@ namespace Repository.Repos
         {
             return AppDbContext<T>.datas.FirstOrDefault(x => x != null && x.Id == id);
         }
+
+        public void DeleteAll()
+        {
+            AppDbContext<T>.datas.Clear();
+        }
     }
 }
