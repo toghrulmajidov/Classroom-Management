@@ -54,19 +54,18 @@ namespace Service.GroupService
                 throw new NotFoundException($"Room with id {newGroup.RoomId} not found.");
             }
 
-            var normalizedGroupName = newGroup.GroupName.Trim();
+            var normalizedGroupName = NormalizeSpaces(newGroup.GroupName);
             var existingGroups = _groupRepo.GetAll();
             if (existingGroups != null && existingGroups.Any(g =>
                 g != null &&
                 !string.IsNullOrWhiteSpace(g.GroupName) &&
-                g.GroupName.Trim().Equals(normalizedGroupName, StringComparison.OrdinalIgnoreCase)))
+                NormalizeSpaces(g.GroupName).Equals(normalizedGroupName, StringComparison.OrdinalIgnoreCase)))
             {
                 throw new InvalidOperationException($"Group with name '{normalizedGroupName}' already exists.");
             }
 
-
-            newGroup.GroupName = newGroup.GroupName.Trim();
-            newGroup.Teacher = newGroup.Teacher.Trim();
+            newGroup.GroupName = normalizedGroupName;
+            newGroup.Teacher = NormalizeSpaces(newGroup.Teacher);
             newGroup.Id = newId++;
             newGroup.GroupRoom = room;
             _groupRepo.Create(newGroup);
@@ -132,19 +131,19 @@ namespace Service.GroupService
                 throw new NotFoundException($"Room with id {entity.RoomId} not found.");
             }
 
-            var normalizedGroupName = entity.GroupName.Trim();
+            var normalizedGroupName = NormalizeSpaces(entity.GroupName);
             var existingGroups = _groupRepo.GetAll();
             if (existingGroups != null && existingGroups.Any(g =>
                 g != null &&
                 g.Id != entity.Id &&
                 !string.IsNullOrWhiteSpace(g.GroupName) &&
-                g.GroupName.Trim().Equals(normalizedGroupName, StringComparison.OrdinalIgnoreCase)))
+                NormalizeSpaces(g.GroupName).Equals(normalizedGroupName, StringComparison.OrdinalIgnoreCase)))
             {
                 throw new InvalidOperationException($"Group with name '{normalizedGroupName}' already exists.");
             }
 
-            group.GroupName = entity.GroupName.Trim();
-            group.Teacher = entity.Teacher.Trim();
+            group.GroupName = normalizedGroupName;
+            group.Teacher = NormalizeSpaces(entity.Teacher);
             group.RoomId = entity.RoomId;
             group.GroupRoom = room;
 
@@ -173,11 +172,11 @@ namespace Service.GroupService
                 return new List<Group>();
             }
 
-            var normalized = teacher.Trim();
+            var normalized = NormalizeSpaces(teacher);
             return _groupRepo.SearchCondition(x =>
                 x != null &&
                 !string.IsNullOrWhiteSpace(x.Teacher) &&
-                x.Teacher.Trim().Equals(normalized, StringComparison.OrdinalIgnoreCase)) ?? new List<Group>();
+                NormalizeSpaces(x.Teacher).Equals(normalized, StringComparison.OrdinalIgnoreCase)) ?? new List<Group>();
         }
 
         public List<Group> GetAllGroupsbyRoomId(int roomId)
@@ -210,26 +209,26 @@ namespace Service.GroupService
                 return GetAllGroups();
             }
 
-            var normalized = name.Trim();
+            var normalized = NormalizeSpaces(name);
             return _groupRepo.SearchCondition(x =>
                 x != null &&
                 !string.IsNullOrWhiteSpace(x.GroupName) &&
-                x.GroupName.Trim().Contains(normalized, StringComparison.OrdinalIgnoreCase)) ?? new List<Group>();
+                NormalizeSpaces(x.GroupName).Contains(normalized, StringComparison.OrdinalIgnoreCase)) ?? new List<Group>();
         }
-
 
         public List<Group> GetGroupsbyRoomName(string roomName)
         {
             if (string.IsNullOrWhiteSpace(roomName))
                 throw new ArgumentException("Room name cannot be empty.", nameof(roomName));
 
+            string normalizedRoomName = NormalizeSpaces(roomName);
             var allRooms = _specificRoomRepo.GetAll();
             var matchedRooms = allRooms?
-                .Where(r => r != null && r.RoomName.Equals(roomName.Trim(), StringComparison.OrdinalIgnoreCase))
+                .Where(r => r != null && NormalizeSpaces(r.RoomName).Equals(normalizedRoomName, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
             if (matchedRooms is null || matchedRooms.Count == 0)
-                throw new NotFoundException($"No room found with name '{roomName.Trim()}'.");
+                throw new NotFoundException($"No room found with name '{normalizedRoomName}'.");
 
             var matchedRoom = matchedRooms.First();
 
@@ -285,7 +284,7 @@ namespace Service.GroupService
             }
 
             List<Group> result = new List<Group>();
-            string normalizedTeacher = hasTeacher ? teacher!.Trim() : string.Empty;
+            string normalizedTeacher = hasTeacher ? NormalizeSpaces(teacher!) : string.Empty;
 
             foreach (Group group in allGroups)
             {
@@ -295,7 +294,7 @@ namespace Service.GroupService
                 if (hasTeacher)
                 {
                     if (string.IsNullOrWhiteSpace(group.Teacher) ||
-                        !group.Teacher.Trim().Equals(normalizedTeacher, StringComparison.OrdinalIgnoreCase))
+                        !NormalizeSpaces(group.Teacher).Equals(normalizedTeacher, StringComparison.OrdinalIgnoreCase))
                     {
                         continue;
                     }
@@ -314,6 +313,7 @@ namespace Service.GroupService
 
             return result;
         }
+
         public void DeleteAllGroups()
         {
             var groups = _groupRepo.GetAll();
@@ -381,6 +381,14 @@ namespace Service.GroupService
             }
 
             return groups;
+        }
+
+        private static string NormalizeSpaces(string input)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+                return string.Empty;
+
+            return string.Join(" ", input.Split(' ', StringSplitOptions.RemoveEmptyEntries));
         }
     }
 }
