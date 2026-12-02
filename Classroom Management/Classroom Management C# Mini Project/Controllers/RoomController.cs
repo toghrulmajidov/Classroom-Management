@@ -764,7 +764,10 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
                 List<Room> sortedRooms = _roomService.SortRooms(selectedField, selectedDirection);
                 bool showGroupCount = selectedField == EnumRoomSortField.GroupCount;
-                PrintRooms(sortedRooms, $"Sorted by {selectedField} ({selectedDirection})", showGroupCount: showGroupCount);
+
+                ConsoleUI.WriteLine($"[bold cyan]Sorted by {selectedField} ({selectedDirection})[/]");
+                ConsoleUI.WriteLine();
+                PrintRooms(sortedRooms, "No rooms found.", showGroupCount: showGroupCount);
                 ConsoleUI.WriteLine();
             }
             catch (ConsoleUI.OperationCancelledException)
@@ -800,12 +803,12 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             ConsoleUI.WriteWidget(table);
         }
 
-        private void PrintRooms(List<Room> rooms, string title, int? highlightId = null, bool showGroupCount = false)
+        private void PrintRooms(List<Room> rooms, string emptyMessage, int? highlightId = null, bool showGroupCount = false)
         {
-            if (!string.IsNullOrWhiteSpace(title))
+            if (rooms is null || rooms.Count == 0)
             {
-                ConsoleUI.WriteLine($"[bold cyan]{Markup.Escape(title)}[/]");
-                ConsoleUI.WriteLine();
+                ConsoleUI.WriteError(string.IsNullOrWhiteSpace(emptyMessage) ? "No rooms found." : emptyMessage);
+                return;
             }
 
             List<Group> allGroups = new List<Group>();
@@ -864,7 +867,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         private void PrintRoom(Room room, int? highlightId = null)
         {
             if (room is null) return;
-            PrintRooms(new List<Room> { room }, string.Empty, highlightId);
+            PrintRooms(new List<Room> { room }, "No room found.", highlightId);
         }
     }
 }

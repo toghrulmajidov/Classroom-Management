@@ -321,6 +321,7 @@ namespace Service.GroupService
                 throw new NotFoundException("No groups found to delete.");
 
             _groupRepo.DeleteAll();
+            newId = 1;
         }
 
         public List<Group> SortGroups(EnumGroupSortField sortField, EnumSortDirection direction)

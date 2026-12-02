@@ -279,6 +279,7 @@ namespace Service.RoomService
             }
 
             _roomRepo.DeleteAll();
+            _idCounter = 1;
         }
 
         public List<Room> SortRooms(EnumRoomSortField sortField, EnumSortDirection direction)
@@ -324,9 +325,9 @@ namespace Service.RoomService
             else if (sortField == EnumRoomSortField.GroupCount)
             {
                 if (direction == EnumSortDirection.Ascending)
-                    return rooms.OrderBy(r => allGroups.Count(g => g.RoomId == r.Id)).ToList();
+                    return rooms.OrderBy(r => allGroups.Count(g => g != null && g.RoomId == r.Id)).ToList();
                 else
-                    return rooms.OrderByDescending(r => allGroups.Count(g => g.RoomId == r.Id)).ToList();
+                    return rooms.OrderByDescending(r => allGroups.Count(g => g != null && g.RoomId == r.Id)).ToList();
             }
 
             return rooms;
