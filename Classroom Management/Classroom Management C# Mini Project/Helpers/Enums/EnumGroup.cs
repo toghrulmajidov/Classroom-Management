@@ -15,7 +15,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers.Enums
         ByTeacher,
         ByRoomId,
         ByName,
-        RoomWithGroups,
         GroupsByRoomName,
         GroupsByTeacherAndRoomId
     }

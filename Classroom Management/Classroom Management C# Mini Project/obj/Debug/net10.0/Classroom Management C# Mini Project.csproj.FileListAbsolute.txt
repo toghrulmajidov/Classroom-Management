@@ -44,3 +44,30 @@ C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Manage
 C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\Classroom Management C# Mini Project.pdb
 C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\Classroom Management C# Mini Project.genruntimeconfig.cache
 C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\ref\Classroom Management C# Mini Project.dll
+C:\Users\HP\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Spectre.Console.dll
+C:\Users\HP\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Spectre.Console.Ansi.dll
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Classroom Management C# Mini Project.exe
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Classroom Management C# Mini Project.deps.json
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Classroom Management C# Mini Project.runtimeconfig.json
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Classroom Management C# Mini Project.dll
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Classroom Management C# Mini Project.pdb
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Spectre.Console.dll
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Spectre.Console.Ansi.dll
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Domain.dll
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Repository.dll
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Service.dll
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Service.pdb
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Domain.pdb
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\bin\Debug\net10.0\Repository.pdb
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\Classroom Management C# Mini Project.csproj.AssemblyReference.cache
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\Classroom Management C# Mini Project.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\Classroom Management C# Mini Project.AssemblyInfoInputs.cache
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\Classroom Management C# Mini Project.AssemblyInfo.cs
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\Classroom Management C# Mini Project.csproj.CoreCompileInputs.cache
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\Classroom Management C# Mini Project.sourcelink.json
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\Classroo.9646A187.Up2Date
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\Classroom Management C# Mini Project.dll
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\refint\Classroom Management C# Mini Project.dll
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\Classroom Management C# Mini Project.pdb
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\Classroom Management C# Mini Project.genruntimeconfig.cache
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Classroom Management C# Mini Project\obj\Debug\net10.0\ref\Classroom Management C# Mini Project.dll

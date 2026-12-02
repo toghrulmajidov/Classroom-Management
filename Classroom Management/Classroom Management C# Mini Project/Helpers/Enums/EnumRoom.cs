@@ -15,6 +15,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers.Enums
         ByCapacity,
         ByFloor,
         ByNameOrFloor,
-        SearchName
+        SearchName,
+        RoomWithGroups
     }
 }

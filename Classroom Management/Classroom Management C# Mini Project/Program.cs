@@ -11,7 +11,7 @@ IRoomRepository roomRepository = new RoomRepository();
 IGroupRepository groupRepository = new GroupRepository();
 
 // Initialize services
-IRoomService roomService = new RoomServices(roomRepository);
+IRoomService roomService = new RoomServices(roomRepository, groupRepository);
 IGroupService groupService = new GroupServices(groupRepository, roomRepository);
 
 // Initialize controllers

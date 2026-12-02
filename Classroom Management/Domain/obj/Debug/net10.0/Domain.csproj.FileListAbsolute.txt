@@ -24,3 +24,16 @@ C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Manage
 C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.pdb
 C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\ref\Domain.dll
 C:\Users\toghrulama\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.csproj.Up2Date
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\bin\Debug\net10.0\Domain.deps.json
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\bin\Debug\net10.0\Domain.dll
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\bin\Debug\net10.0\Domain.pdb
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.AssemblyInfoInputs.cache
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.AssemblyInfo.cs
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.csproj.CoreCompileInputs.cache
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.sourcelink.json
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.dll
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\refint\Domain.dll
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.pdb
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\ref\Domain.dll
+C:\Users\toghr\OneDrive\Desktop\C-Mini-Project-Classroom-Management\Classroom Management\Domain\obj\Debug\net10.0\Domain.csproj.Up2Date

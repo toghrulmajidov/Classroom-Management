@@ -45,23 +45,23 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\toghrulama\\.nuget\\packages\\": {},
+    "C:\\Users\\toghr\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Service\\Service.csproj",
+      "projectUniqueName": "C:\\Users\\toghr\\OneDrive\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Service\\Service.csproj",
       "projectName": "Service",
-      "projectPath": "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Service\\Service.csproj",
-      "packagesPath": "C:\\Users\\toghrulama\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Service\\obj\\",
+      "projectPath": "C:\\Users\\toghr\\OneDrive\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Service\\Service.csproj",
+      "packagesPath": "C:\\Users\\toghr\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\toghr\\OneDrive\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Service\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\toghrulama\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\toghr\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -70,7 +70,6 @@
       ],
       "sources": {
         "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-        "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -78,8 +77,8 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Repository\\Repository.csproj": {
-              "projectPath": "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Repository\\Repository.csproj"
+            "C:\\Users\\toghr\\OneDrive\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Repository\\Repository.csproj": {
+              "projectPath": "C:\\Users\\toghr\\OneDrive\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Repository\\Repository.csproj"
             }
           }
         }
@@ -116,7 +115,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.403/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

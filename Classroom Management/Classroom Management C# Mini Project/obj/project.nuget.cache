@@ -1,8 +1,11 @@
 {
   "version": 2,
-  "dgSpecHash": "YKIy33N6tw0=",
+  "dgSpecHash": "uQ/9FDfuioU=",
   "success": true,
-  "projectFilePath": "C:\\Users\\toghrulama\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj",
-  "expectedPackageFiles": [],
+  "projectFilePath": "C:\\Users\\toghr\\OneDrive\\Desktop\\C-Mini-Project-Classroom-Management\\Classroom Management\\Classroom Management C# Mini Project\\Classroom Management C# Mini Project.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\toghr\\.nuget\\packages\\spectre.console\\0.57.2\\spectre.console.0.57.2.nupkg.sha512",
+    "C:\\Users\\toghr\\.nuget\\packages\\spectre.console.ansi\\0.57.2\\spectre.console.ansi.0.57.2.nupkg.sha512"
+  ],
   "logs": []
 }

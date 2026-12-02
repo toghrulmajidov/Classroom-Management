@@ -4,9 +4,11 @@ using Domain.Entity;
 using Service.GroupService.Interfaces;
 using Service.Helpers.Exceptions;
 using Service.RoomService.Interfaces;
+using Spectre.Console;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using static Classroom_Management_C__Mini_Project.Helpers.ConsoleUI;
 
 namespace Classroom_Management_C__Mini_Project.Controllers
 {
@@ -23,27 +25,30 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         public void RoomMenu()
         {
+            var menuItems = new List<(EnumRoom Value, string Key, string Description)>
+            {
+                (EnumRoom.Create, "1", "Create Room"),
+                (EnumRoom.Update, "2", "Update Room"),
+                (EnumRoom.Delete, "3", "Delete Room"),
+                (EnumRoom.All, "4", "Get All Rooms"),
+                (EnumRoom.ById, "5", "Get Room By Id"),
+                (EnumRoom.ByCapacity, "6", "Get Rooms By Capacity"),
+                (EnumRoom.ByFloor, "7", "Get Rooms By Floor"),
+                (EnumRoom.ByNameOrFloor, "8", "Get Rooms By Name Or Floor"),
+                (EnumRoom.SearchName, "9", "Search Rooms By Name"),
+                (EnumRoom.RoomWithGroups, "10", "Get Room with its Groups"),
+                (EnumRoom.Exit, "0", "Back")
+            };
+
             while (true)
             {
-                Console.WriteLine();
-                Console.WriteLine("=== ROOM MENU ===");
-                Console.WriteLine("1. Create Room");
-                Console.WriteLine("2. Update Room");
-                Console.WriteLine("3. Delete Room");
-                Console.WriteLine("4. Get All Rooms");
-                Console.WriteLine("5. Get Room By Id");
-                Console.WriteLine("6. Get Rooms By Capacity");
-                Console.WriteLine("7. Get Rooms By Floor");
-                Console.WriteLine("8. Get Rooms By Name Or Floor");
-                Console.WriteLine("9. Search Rooms By Name");
-                Console.WriteLine("0. Back");
-                Console.WriteLine();
-                Console.Write("Choice: ");
+                ConsoleUI.ClearScreen();
+                ConsoleUI.WriteHeader("ROOM MENU");
 
-                string choice = Console.ReadLine().Trim();
-                Console.WriteLine();
+                EnumRoom selectedOption = ConsoleUI.SelectFromTable(menuItems);
+                ConsoleUI.WriteLine();
 
-                if (Enum.TryParse(choice, out Helpers.Enums.EnumRoom selectedOption))
+                try
                 {
                     switch (selectedOption)
                     {
@@ -72,66 +77,67 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                             ExecuteGetByNameOrFloor();
                             break;
                         case EnumRoom.SearchName:
-                            ExecuteSearchByName();
+                            ExecuteSearchRoomsByName();
+                            break;
+                        case EnumRoom.RoomWithGroups:
+                            ExecuteGetRoomWithGroups();
                             break;
                         case EnumRoom.Exit:
-                            Console.WriteLine("Going back...");
-                            Console.WriteLine();
-                            Console.WriteLine("Press any key to continue...");
-                            Console.ReadKey();
-                            Console.Clear();
+                            ConsoleUI.WriteLine("[yellow]Going back...[/]");
+                            ConsoleUI.Pause();
                             return;
-                        default:
-                            Console.WriteLine("Invalid choice.");
-                            Console.WriteLine();
-                            break;
                     }
-
-                    Console.WriteLine("Press any key to continue...");
-                    Console.ReadKey();
-                    Console.Clear();
                 }
-                else
+                catch (OperationCancelledException)
                 {
-                    Console.WriteLine("Invalid option! Press any key to try again.");
-                    Console.ReadKey();
-                    Console.Clear();
+                    // if esc return to menu
                 }
+
+                ConsoleUI.Pause();
             }
         }
 
         private void ExecuteCreate()
         {
-            Console.WriteLine("Enter Name:");
+            ConsoleUI.WriteHeader("CREATE ROOM", showCancelHint: true);
+
         Name:
-            string inputName = Console.ReadLine();
-            if (string.IsNullOrWhiteSpace(inputName) || inputName.Any(c => !char.IsLetterOrDigit(c)))
+            string inputName = ConsoleUI.Ask("Enter Room Name: ");
+            if (string.IsNullOrWhiteSpace(inputName) || inputName.Any(c => !char.IsLetter(c) && c != ' '))
             {
-                Console.WriteLine("Invalid input. Try again:");
+                ConsoleUI.WriteError("Invalid input. Room Name can only contain letters and spaces (no digits).");
                 goto Name;
             }
 
-            Console.WriteLine();
-            Console.WriteLine("Enter Capacity:");
-        Cap:
-            string inputCap = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(inputCap) || !int.TryParse(inputCap, out int capacity) || capacity <= 0)
+            try
             {
-                Console.WriteLine("Enter a valid and positiv number:");
-                goto Cap;
+                var existingRooms = _roomService.GetAllRooms();
+                if (existingRooms != null && existingRooms.Any(r => r != null && r.RoomName.Equals(inputName.Trim(), StringComparison.OrdinalIgnoreCase)))
+                {
+                    ConsoleUI.WriteError($"Room with name '{Markup.Escape(inputName.Trim())}' already exists. Please enter another name.");
+                    goto Name;
+                }
             }
+            catch (NotFoundException) { }
+            ConsoleUI.WriteLine();
 
-            Console.WriteLine();
-            Console.WriteLine("Enter Floor:");
-        Fl:
-            string inputFloor = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(inputFloor) || !int.TryParse(inputFloor, out int floor))
+        Capacity:
+            string strCapacity = ConsoleUI.Ask("Enter Room Capacity (1 - 100): ");
+            if (string.IsNullOrWhiteSpace(strCapacity) || !int.TryParse(strCapacity, out int capacity) || capacity < 1 || capacity > 100)
             {
-                Console.WriteLine("Enter a valid number:");
-                goto Fl;
+                ConsoleUI.WriteError("Invalid input. Capacity must be a number between 1 and 100.");
+                goto Capacity;
             }
+            ConsoleUI.WriteLine();
 
-            Console.WriteLine();
+        Floor:
+            string strFloor = ConsoleUI.Ask("Enter Room Floor (-5 - 100): ");
+            if (string.IsNullOrWhiteSpace(strFloor) || !int.TryParse(strFloor, out int floor) || floor < -5 || floor > 100)
+            {
+                ConsoleUI.WriteError("Invalid input. Floor must be a number between -5 and 100.");
+                goto Floor;
+            }
+            ConsoleUI.WriteLine();
 
             try
             {
@@ -142,92 +148,134 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                     Floor = floor
                 });
 
-                Console.WriteLine("Room created.");
+                ConsoleUI.WriteSuccess("Room created successfully!");
+                ConsoleUI.WriteLine();
+
+                var allRooms = _roomService.GetAllRooms();
+                int? createdId = allRooms?.LastOrDefault()?.Id;
+                PrintRooms(allRooms, "No rooms found.", highlightId: createdId);
             }
             catch (Exception ex)
             {
                 NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
+                ConsoleUI.WriteError(shortEx.Message);
             }
 
-            Console.WriteLine();
+            ConsoleUI.WriteLine();
         }
 
         private void ExecuteUpdate()
         {
-            Console.WriteLine("Enter Room Id:");
-        Id:
-            string strId = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId))
+            ConsoleUI.WriteHeader("UPDATE ROOM", showCancelHint: true);
+
+            List<Room> currentRooms = null;
+            try
             {
-                Console.WriteLine("Enter a valid number:");
-                goto Id;
+                currentRooms = _roomService.GetAllRooms();
+            }
+            catch (NotFoundException)
+            {
             }
 
-            Console.WriteLine();
+            if (currentRooms is null || currentRooms.Count == 0)
+            {
+                ConsoleUI.WriteError("No rooms available to update.");
+                ConsoleUI.WriteLine();
+                return;
+            }
+
+            PrintRooms(currentRooms, string.Empty);
+            ConsoleUI.WriteLine();
+
+        Id:
+            string strId = ConsoleUI.Ask("Enter Room Id: ");
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId <= 0)
+            {
+                ConsoleUI.WriteError("Enter a valid number (1 or greater).");
+                goto Id;
+            }
+            ConsoleUI.WriteLine();
 
             Room existingRoom;
             try
             {
                 existingRoom = _roomService.GetRoomById(roomId);
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No room found with Id {roomId}.");
-                Console.WriteLine(shortEx.Message);
-                Console.WriteLine();
+                ConsoleUI.WriteError(ex.Message);
+                ConsoleUI.WriteLine();
                 return;
             }
             catch (Exception ex)
             {
                 NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
-                Console.WriteLine();
+                ConsoleUI.WriteError(shortEx.Message);
+                ConsoleUI.WriteLine();
                 return;
             }
 
             if (existingRoom is null)
             {
-                Console.WriteLine($"No room found with Id {roomId}.");
-                Console.WriteLine();
+                ConsoleUI.WriteError($"No room found with Id {roomId}.");
+                ConsoleUI.WriteLine();
                 return;
             }
 
-            Console.WriteLine($"Enter Name (press enter to keep '{existingRoom.RoomName}'):");
-            string inputName = Console.ReadLine();
-            string finalName = string.IsNullOrWhiteSpace(inputName) ? existingRoom.RoomName : inputName.Trim();
+        NameInput:
+            string inputName = ConsoleUI.Ask($"Enter Name [grey](Enter to keep '{Markup.Escape(existingRoom.RoomName)}')[/]: ");
+            string finalName;
+            if (string.IsNullOrWhiteSpace(inputName))
+            {
+                finalName = existingRoom.RoomName;
+            }
+            else if (inputName.Any(c => !char.IsLetter(c) && c != ' '))
+            {
+                ConsoleUI.WriteError("Invalid input. Room Name can only contain letters and spaces.");
+                goto NameInput;
+            }
+            else
+            {
+                try
+                {
+                    var existingRooms = _roomService.GetAllRooms();
+                    if (existingRooms != null && existingRooms.Any(r => r != null && r.Id != roomId && r.RoomName.Equals(inputName.Trim(), StringComparison.OrdinalIgnoreCase)))
+                    {
+                        ConsoleUI.WriteError($"Room with name '{Markup.Escape(inputName.Trim())}' already exists. Please enter another name.");
+                        goto NameInput;
+                    }
+                }
+                catch (NotFoundException) { }
 
-            Console.WriteLine();
-            Console.WriteLine($"Enter Capacity (press enter to keep '{existingRoom.Capacity}'):");
-        Cap:
-            string inputCap = Console.ReadLine().Trim();
-            int finalCapacity;
-            if (string.IsNullOrWhiteSpace(inputCap))
-            {
-                finalCapacity = existingRoom.Capacity;
+                finalName = inputName.Trim();
             }
-            else if (!int.TryParse(inputCap, out finalCapacity))
-            {
-                Console.WriteLine("Enter a number or press enter to keep:");
-                goto Cap;
-            }
+            ConsoleUI.WriteLine();
 
-            Console.WriteLine();
-            Console.WriteLine($"Enter Floor (press enter to keep '{existingRoom.Floor}'):");
-        Fl:
-            string inputFloor = Console.ReadLine().Trim();
-            int finalFloor;
-            if (string.IsNullOrWhiteSpace(inputFloor))
+        Capacity:
+            string newCapacityStr = ConsoleUI.Ask($"Enter new Capacity (1 - 100) [grey](Enter to keep '{existingRoom.Capacity}')[/]: ");
+            int finalCapacity = existingRoom.Capacity;
+            if (!string.IsNullOrWhiteSpace(newCapacityStr))
             {
-                finalFloor = existingRoom.Floor;
+                if (!int.TryParse(newCapacityStr, out finalCapacity) || finalCapacity < 1 || finalCapacity > 100)
+                {
+                    ConsoleUI.WriteError("Invalid input. Capacity must be a number between 1 and 100.");
+                    goto Capacity;
+                }
             }
-            else if (!int.TryParse(inputFloor, out finalFloor))
-            {
-                Console.WriteLine("Enter a number or press enter to keep:");
-                goto Fl;
-            }
+            ConsoleUI.WriteLine();
 
-            Console.WriteLine();
+        Floor:
+            string newFloorStr = ConsoleUI.Ask($"Enter new Floor (-5 - 100) [grey](Enter to keep '{existingRoom.Floor}')[/]: ");
+            int finalFloor = existingRoom.Floor;
+            if (!string.IsNullOrWhiteSpace(newFloorStr))
+            {
+                if (!int.TryParse(newFloorStr, out finalFloor) || finalFloor < -5 || finalFloor > 100)
+                {
+                    ConsoleUI.WriteError("Invalid input. Floor must be a number between -5 and 100.");
+                    goto Floor;
+                }
+            }
+            ConsoleUI.WriteLine();
 
             try
             {
@@ -239,34 +287,55 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                     Floor = finalFloor
                 });
 
-                Console.WriteLine("Room updated.");
+                ConsoleUI.WriteSuccess("Room updated successfully!");
+                ConsoleUI.WriteLine();
+
+                var allRooms = _roomService.GetAllRooms();
+                PrintRooms(allRooms, "No rooms found.", highlightId: roomId);
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No room found with Id {roomId}.");
-                Console.WriteLine(shortEx.Message);
+                ConsoleUI.WriteError(ex.Message);
             }
             catch (Exception ex)
             {
                 NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
+                ConsoleUI.WriteError(shortEx.Message);
             }
 
-            Console.WriteLine();
+            ConsoleUI.WriteLine();
         }
 
         private void ExecuteDelete()
         {
-            Console.WriteLine("Enter Room Id to delete:");
-        Id:
-            string strId = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId))
+            ConsoleUI.WriteHeader("DELETE ROOM", showCancelHint: true);
+
+            List<Room> currentRooms = null;
+            try
             {
-                Console.WriteLine("Enter a valid number:");
-                goto Id;
+                currentRooms = _roomService.GetAllRooms();
+            }
+            catch (NotFoundException)
+            {
             }
 
-            Console.WriteLine();
+            if (currentRooms is null || currentRooms.Count == 0)
+            {
+                ConsoleUI.WriteError("No rooms available to delete.");
+                ConsoleUI.WriteLine();
+                return;
+            }
+
+            PrintRooms(currentRooms, string.Empty);
+            ConsoleUI.WriteLine();
+        Id:
+            string strId = ConsoleUI.Ask("Enter Room Id to delete: ");
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId <= 0)
+            {
+                ConsoleUI.WriteError("Enter a valid number (1 or greater).");
+                goto Id;
+            }
+            ConsoleUI.WriteLine();
 
             try
             {
@@ -282,12 +351,20 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
                 if (assignedGroups != null && assignedGroups.Count > 0)
                 {
-                    Console.WriteLine("Warning: A group is assigned to this room. Deleting the room will also delete the group.");
-                    Console.WriteLine("Continue? (y/n):");
+                    var warningPanel = new Panel(
+                        $"[yellow]A group ({assignedGroups.Count}) is assigned to this room.\n" +
+                        "Deleting the room will also delete the assigned group(s).[/]")
+                        .Header("[bold red]Warning[/]")
+                        .Border(BoxBorder.Rounded)
+                        .BorderColor(Color.Yellow)
+                        .Padding(2, 1);
+
+                    ConsoleUI.WriteWidget(warningPanel);
+                    ConsoleUI.WriteLine();
 
                 Choice:
-                    string choice = Console.ReadLine().Trim().ToLower();
-                    Console.WriteLine();
+                    string choice = ConsoleUI.Ask("Continue? [yellow](y/n)[/]: ").ToLower();
+                    ConsoleUI.WriteLine();
 
                     if (choice == "y" || choice == "yes")
                     {
@@ -297,42 +374,51 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                         }
 
                         _roomService.DeleteRoom(roomId);
-                        Console.WriteLine("Room and group(s) deleted.");
+                        ConsoleUI.WriteSuccess("Room and assigned group(s) deleted!");
+                        ConsoleUI.WriteLine();
+
+                        var remainingRooms = _roomService.GetAllRooms();
+                        PrintRooms(remainingRooms, "No rooms left.");
                     }
                     else if (choice == "n" || choice == "no")
                     {
-                        Console.WriteLine("Cancelled. Back to menu.");
-                        Console.WriteLine();
+                        ConsoleUI.WriteLine("[yellow]Cancelled. Returning to menu.[/]");
+                        ConsoleUI.WriteLine();
                         return;
                     }
                     else
                     {
-                        Console.WriteLine("Enter 'y' or 'n':");
+                        ConsoleUI.WriteError("Please enter 'y' or 'n'.");
                         goto Choice;
                     }
                 }
                 else
                 {
                     _roomService.DeleteRoom(roomId);
-                    Console.WriteLine("Room deleted.");
+                    ConsoleUI.WriteSuccess("Room deleted successfully!");
+                    ConsoleUI.WriteLine();
+
+                    var remainingRooms = _roomService.GetAllRooms();
+                    PrintRooms(remainingRooms, "No rooms left.");
                 }
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No room found with Id {roomId}.");
-                Console.WriteLine(shortEx.Message);
+                ConsoleUI.WriteError(ex.Message);
             }
             catch (Exception ex)
             {
                 NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
+                ConsoleUI.WriteError(shortEx.Message);
             }
 
-            Console.WriteLine();
+            ConsoleUI.WriteLine();
         }
 
         private void ExecuteGetAll()
         {
+            ConsoleUI.WriteHeader("ALL ROOMS");
+
             try
             {
                 List<Room> rooms = _roomService.GetAllRooms();
@@ -341,63 +427,62 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             catch (Exception ex)
             {
                 NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
+                ConsoleUI.WriteError(shortEx.Message);
             }
 
-            Console.WriteLine();
+            ConsoleUI.WriteLine();
         }
 
         private void ExecuteGetById()
         {
-            Console.WriteLine("Enter Room Id:");
+            ConsoleUI.WriteHeader("GET ROOM BY ID", showCancelHint: true);
+
         Id:
-            string strId = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId))
+            string strId = ConsoleUI.Ask("Enter Room Id: ");
+            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId <= 0)
             {
-                Console.WriteLine("Enter a valid number:");
+                ConsoleUI.WriteError("Enter a valid number (1 or greater).");
                 goto Id;
             }
-
-            Console.WriteLine();
+            ConsoleUI.WriteLine();
 
             try
             {
                 Room room = _roomService.GetRoomById(roomId);
                 if (room is null)
                 {
-                    Console.WriteLine($"No room found with Id {roomId}.");
-                    Console.WriteLine();
+                    ConsoleUI.WriteError($"No room found with Id {roomId}.");
+                    ConsoleUI.WriteLine();
                     return;
                 }
 
                 PrintRoom(room);
             }
-            catch (ArgumentOutOfRangeException)
+            catch (ArgumentOutOfRangeException ex)
             {
-                NotFoundException shortEx = new NotFoundException($"No room found with Id {roomId}.");
-                Console.WriteLine(shortEx.Message);
+                ConsoleUI.WriteError(ex.Message);
             }
             catch (Exception ex)
             {
                 NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
+                ConsoleUI.WriteError(shortEx.Message);
             }
 
-            Console.WriteLine();
+            ConsoleUI.WriteLine();
         }
 
         private void ExecuteGetByCapacity()
         {
-            Console.WriteLine("Enter Capacity:");
+            ConsoleUI.WriteHeader("GET ROOMS BY CAPACITY", showCancelHint: true);
+
         Cap:
-            string inputCap = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(inputCap) || !int.TryParse(inputCap, out int capacity))
+            string inputCap = ConsoleUI.Ask("Enter Capacity (1 - 100): ");
+            if (string.IsNullOrWhiteSpace(inputCap) || !int.TryParse(inputCap, out int capacity) || capacity < 1 || capacity > 100)
             {
-                Console.WriteLine("Enter a valid number:");
+                ConsoleUI.WriteError("Invalid input. Capacity must be a number between 1 and 100.");
                 goto Cap;
             }
-
-            Console.WriteLine();
+            ConsoleUI.WriteLine();
 
             try
             {
@@ -407,24 +492,24 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             catch (Exception ex)
             {
                 NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
+                ConsoleUI.WriteError(shortEx.Message);
             }
 
-            Console.WriteLine();
+            ConsoleUI.WriteLine();
         }
 
         private void ExecuteGetByFloor()
         {
-            Console.WriteLine("Enter Floor:");
+            ConsoleUI.WriteHeader("GET ROOMS BY FLOOR", showCancelHint: true);
+
         Fl:
-            string inputFloor = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(inputFloor) || !int.TryParse(inputFloor, out int floor))
+            string inputFloor = ConsoleUI.Ask("Enter Floor (-5 - 100): ");
+            if (string.IsNullOrWhiteSpace(inputFloor) || !int.TryParse(inputFloor, out int floor) || floor < -5 || floor > 100)
             {
-                Console.WriteLine("Enter a valid number:");
+                ConsoleUI.WriteError("Invalid input. Floor must be a number between -5 and 100.");
                 goto Fl;
             }
-
-            Console.WriteLine();
+            ConsoleUI.WriteLine();
 
             try
             {
@@ -434,123 +519,217 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             catch (Exception ex)
             {
                 NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
+                ConsoleUI.WriteError(shortEx.Message);
             }
 
-            Console.WriteLine();
+            ConsoleUI.WriteLine();
         }
 
         private void ExecuteGetByNameOrFloor()
         {
-            Console.WriteLine("Choose option (Name or Floor):");
-        Cond:
-            string cond = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(cond) ||
-                (!string.Equals(cond, "Name", StringComparison.OrdinalIgnoreCase) &&
-                 !string.Equals(cond, "Floor", StringComparison.OrdinalIgnoreCase)))
+            ConsoleUI.WriteHeader("GET ROOMS BY NAME OR FLOOR", showCancelHint: true);
+
+        Input:
+            string input = ConsoleUI.Ask("Enter Room Name [grey](letters)[/] or Floor [grey](-5 - 100)[/]: ");
+
+            if (string.IsNullOrWhiteSpace(input))
             {
-                Console.WriteLine("That is not one of the options. Enter 'Name' or 'Floor':");
-                goto Cond;
+                ConsoleUI.WriteError("Input cannot be empty. Enter letters for Name or digits for Floor.");
+                goto Input;
             }
 
-            Console.WriteLine();
+            string trimmed = input.Trim();
+            bool isFloor = int.TryParse(trimmed, out int floor);
+            bool isName = trimmed.All(c => char.IsLetter(c) || c == ' ');
 
-            if (string.Equals(cond, "Name", StringComparison.OrdinalIgnoreCase))
+            if (!isFloor && !isName)
             {
-                Console.WriteLine("Enter Name (no digits allowed):");
-            NameInput:
-                string roomName = Console.ReadLine().Trim();
-                if (string.IsNullOrWhiteSpace(roomName) || roomName.Any(char.IsDigit))
-                {
-                    Console.WriteLine("Enter a valid name without digits:");
-                    goto NameInput;
-                }
-
-                Console.WriteLine();
-
-                try
-                {
-                    List<Room> rooms = _roomService.GetRoomsByNameOrFloor("Name", roomName);
-                    PrintRooms(rooms, $"No rooms found with name '{roomName}'.");
-                }
-                catch (Exception ex)
-                {
-                    NotFoundException shortEx = new NotFoundException(ex.Message);
-                    Console.WriteLine(shortEx.Message);
-                }
+                ConsoleUI.WriteError("Invalid input. Enter only letters/spaces for Name or a valid number for Floor.");
+                goto Input;
             }
-            else
-            {
-                Console.WriteLine("Enter Floor (number only):");
-            FloorInput:
-                string floorText = Console.ReadLine().Trim();
-                if (string.IsNullOrWhiteSpace(floorText) || !int.TryParse(floorText, out int floor))
-                {
-                    Console.WriteLine("Enter a valid number for floor:");
-                    goto FloorInput;
-                }
-
-                Console.WriteLine();
-
-                try
-                {
-                    List<Room> rooms = _roomService.GetRoomsByNameOrFloor("Floor", floor.ToString());
-                    PrintRooms(rooms, $"No rooms found on floor {floor}.");
-                }
-                catch (Exception ex)
-                {
-                    NotFoundException shortEx = new NotFoundException(ex.Message);
-                    Console.WriteLine(shortEx.Message);
-                }
-            }
-
-            Console.WriteLine();
-        }
-
-        private void ExecuteSearchByName()
-        {
-            Console.WriteLine("Enter Room Name:");
-        Name:
-            string name = Console.ReadLine().Trim();
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                Console.WriteLine("Invalid input. Try again:");
-                goto Name;
-            }
-
-            Console.WriteLine();
+            ConsoleUI.WriteLine();
 
             try
             {
-                List<Room> rooms = _roomService.SearchRoomsByName(name);
-                PrintRooms(rooms, $"No rooms found with name '{name}'.");
+                if (isFloor)
+                {
+                    if (floor < -5 || floor > 100)
+                    {
+                        ConsoleUI.WriteError("Invalid input. Floor must be a number between -5 and 100.");
+                        goto Input;
+                    }
+
+                    List<Room> rooms = _roomService.GetRoomsByNameOrFloor("Floor", floor.ToString());
+                    PrintRooms(rooms, $"No rooms found on floor {floor}.");
+                }
+                else
+                {
+                    List<Room> rooms = _roomService.GetRoomsByNameOrFloor("Name", trimmed);
+                    PrintRooms(rooms, $"No rooms found with name '{Markup.Escape(trimmed)}'.");
+                }
             }
             catch (Exception ex)
             {
                 NotFoundException shortEx = new NotFoundException(ex.Message);
-                Console.WriteLine(shortEx.Message);
+                ConsoleUI.WriteError(shortEx.Message);
             }
 
-            Console.WriteLine();
+            ConsoleUI.WriteLine();
         }
 
-        private static void PrintRooms(List<Room> rooms, string emptyMessage)
+        private void ExecuteSearchRoomsByName()
         {
-            if (rooms is null || rooms.Count == 0)
+            ConsoleUI.WriteHeader("SEARCH ROOMS BY NAME", showCancelHint: true);
+
+        Search:
+            string input = ConsoleUI.Ask("Enter Room Name to search [grey](or press Enter to show all)[/]: ");
+            if (!string.IsNullOrWhiteSpace(input) && input.Any(c => !char.IsLetter(c) && c != ' '))
             {
-                Console.WriteLine(emptyMessage);
+                ConsoleUI.WriteError("Invalid input. Only letters and spaces are allowed.");
+                goto Search;
+            }
+            ConsoleUI.WriteLine();
+
+            try
+            {
+                var results = _roomService.SearchRoomsByName(input);
+                PrintRooms(results, string.IsNullOrWhiteSpace(input)
+                    ? "No rooms found in the system."
+                    : $"No rooms found matching '{Markup.Escape(input.Trim())}'.");
+            }
+            catch (Exception ex)
+            {
+                ConsoleUI.WriteError(ex.Message);
+            }
+
+            ConsoleUI.WriteLine();
+        }
+
+        private void ExecuteGetRoomWithGroups()
+        {
+            ConsoleUI.WriteHeader("ROOM WITH ITS GROUPS", showCancelHint: true);
+
+        RoomId:
+            string strRoomId = ConsoleUI.Ask("Enter Room Id: ");
+            if (string.IsNullOrWhiteSpace(strRoomId) || !int.TryParse(strRoomId, out int roomId) || roomId <= 0)
+            {
+                ConsoleUI.WriteError("Enter a valid number (1 or greater).");
+                goto RoomId;
+            }
+            ConsoleUI.WriteLine();
+
+            Room room;
+            List<Group> groups;
+
+            try
+            {
+                room = _roomService.GetRoomById(roomId);
+                if (room is null)
+                {
+                    ConsoleUI.WriteError($"No room found with Id {roomId}.");
+                    ConsoleUI.WriteLine();
+                    return;
+                }
+
+                groups = _roomService.GetRoomWithGroupsByRoomId(roomId);
+            }
+            catch (Exception ex)
+            {
+                ConsoleUI.WriteError(ex.Message);
+                ConsoleUI.WriteLine();
                 return;
             }
 
-            foreach (var room in rooms)
+            ConsoleUI.WriteLine("[bold yellow]Room Details:[/]");
+            PrintRoom(room);
+            ConsoleUI.WriteLine();
+
+            ConsoleUI.WriteLine($"[bold cyan]Groups in '{Markup.Escape(room.RoomName)}':[/]");
+            if (groups is null || groups.Count == 0)
             {
-                PrintRoom(room);
+                ConsoleUI.WriteLine("[grey]No groups assigned to this room yet.[/]");
             }
+            else
+            {
+                PrintRoomGroups(groups);
+            }
+
+            ConsoleUI.WriteLine();
         }
 
-        private static void PrintRoom(Room room)
+        private static void PrintRoomGroups(List<Group> groups)
         {
-            Console.WriteLine($"Id: {room.Id} | Name: {room.RoomName} | Capacity: {room.Capacity} | Floor: {room.Floor}");
+            var table = new Table()
+                .Border(TableBorder.Rounded)
+                .BorderColor(Color.Grey);
+
+            table.AddColumn("[bold yellow]Id[/]");
+            table.AddColumn("[bold yellow]Group Name[/]");
+            table.AddColumn("[bold yellow]Teacher[/]");
+
+            foreach (var group in groups)
+            {
+                if (group is null) continue;
+                table.AddRow(
+                    $"[yellow]{group.Id}[/]",
+                    $"[cyan]{Markup.Escape(group.GroupName)}[/]",
+                    Markup.Escape(group.Teacher)
+                );
+            }
+
+            ConsoleUI.WriteWidget(table);
+        }
+
+        private static void PrintRooms(List<Room> rooms, string emptyMessage, int? highlightId = null)
+        {
+            if (rooms is null || rooms.Count == 0)
+            {
+                ConsoleUI.WriteError(emptyMessage);
+                return;
+            }
+
+            var table = new Table()
+                .Border(TableBorder.Rounded)
+                .BorderColor(Color.Grey);
+
+            table.AddColumn("[bold yellow]Id[/]");
+            table.AddColumn("[bold yellow]Room Name[/]");
+            table.AddColumn("[bold yellow]Capacity[/]");
+            table.AddColumn("[bold yellow]Floor[/]");
+
+            foreach (var room in rooms)
+            {
+                if (room is null) continue;
+
+                bool isHighlighted = highlightId.HasValue && room.Id == highlightId.Value;
+
+                if (isHighlighted)
+                {
+                    table.AddRow(
+                        $"[bold green]★ {room.Id}[/]",
+                        $"[bold green]{Markup.Escape(room.RoomName)}[/]",
+                        $"[bold green]{room.Capacity}[/]",
+                        $"[bold green]{room.Floor}[/]"
+                    );
+                }
+                else
+                {
+                    table.AddRow(
+                        $"[yellow]{room.Id}[/]",
+                        $"[cyan]{Markup.Escape(room.RoomName)}[/]",
+                        room.Capacity.ToString(),
+                        room.Floor.ToString()
+                    );
+                }
+            }
+
+            ConsoleUI.WriteWidget(table);
+        }
+
+        private static void PrintRoom(Room room, int? highlightId = null)
+        {
+            if (room is null) return;
+            PrintRooms(new List<Room> { room }, string.Empty, highlightId);
         }
     }
 }
