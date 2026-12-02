@@ -37,6 +37,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 (EnumRoom.ByNameOrFloor, "8", "Get Rooms By Name Or Floor"),
                 (EnumRoom.SearchName, "9", "Search Rooms By Name"),
                 (EnumRoom.RoomWithGroups, "10", "Get Room with its Groups"),
+                (EnumRoom.DeleteAll, "11", "Delete All Rooms"),
                 (EnumRoom.Exit, "0", "Back")
             };
 
@@ -81,6 +82,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                             break;
                         case EnumRoom.RoomWithGroups:
                             ExecuteGetRoomWithGroups();
+                            break;
+                        case EnumRoom.DeleteAll:
+                            ExecuteDeleteAll();
                             break;
                         case EnumRoom.Exit:
                             ConsoleUI.WriteLine("[yellow]Going back...[/]");
@@ -652,6 +656,72 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             else
             {
                 PrintRoomGroups(groups);
+            }
+
+            ConsoleUI.WriteLine();
+        }
+
+        private void ExecuteDeleteAll()
+        {
+            ConsoleUI.WriteHeader("DELETE ALL ROOMS", showCancelHint: true);
+
+            List<Room> currentRooms = null;
+            try
+            {
+                currentRooms = _roomService.GetAllRooms();
+            }
+            catch (NotFoundException)
+            {
+            }
+
+            if (currentRooms is null || currentRooms.Count == 0)
+            {
+                ConsoleUI.WriteError("No rooms available to delete.");
+                ConsoleUI.WriteLine();
+                return;
+            }
+
+            PrintRooms(currentRooms, string.Empty);
+            ConsoleUI.WriteLine();
+
+            int linkedGroupsCount = 0;
+            try
+            {
+                var allGroups = _groupService.GetAllGroups();
+                if (allGroups != null)
+                    linkedGroupsCount = allGroups.Count;
+            }
+            catch (NotFoundException)
+            {
+            }
+
+            if (linkedGroupsCount > 0)
+            {
+                ConsoleUI.WriteLine($"[bold yellow]Warning:[/] Deleting all rooms will also delete [cyan]{linkedGroupsCount}[/] assigned group(s)!");
+            }
+
+        Confirm:
+            string confirm = ConsoleUI.Ask($"Are you sure you want to delete ALL [cyan]{currentRooms.Count}[/] room(s)? (y/n): ");
+            if (confirm.Equals("n", StringComparison.OrdinalIgnoreCase))
+            {
+                ConsoleUI.WriteLine("[yellow]Deletion cancelled.[/]");
+                ConsoleUI.WriteLine();
+                return;
+            }
+            if (!confirm.Equals("y", StringComparison.OrdinalIgnoreCase))
+            {
+                ConsoleUI.WriteError("Please enter 'y' for yes or 'n' for no.");
+                goto Confirm;
+            }
+
+            try
+            {
+                _roomService.DeleteAllRooms();
+                ConsoleUI.WriteSuccess("All rooms have been deleted successfully!");
+            }
+            catch (Exception ex)
+            {
+                ConsoleUI.WriteError(ex.Message);
             }
 
             ConsoleUI.WriteLine();

@@ -37,6 +37,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 (EnumGroup.ByName, "8", "Search Groups by Name"),
                 (EnumGroup.GroupsByRoomName, "9", "Get Groups by Room Names"),
                 (EnumGroup.GroupsByTeacherAndRoomId, "10", "Get Groups by Teacher and Room Id"),
+                (EnumGroup.DeleteAll, "11", "Delete All Groups"),
                 (EnumGroup.Exit, "0", "Back")
             };
 
@@ -81,6 +82,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                             break;
                         case EnumGroup.GroupsByTeacherAndRoomId:
                             ExecuteGetGroupsByTeacherAndRoomId();
+                            break;
+                        case EnumGroup.DeleteAll:
+                            ExecuteDeleteAll();
                             break;
                         case EnumGroup.Exit:
                             ConsoleUI.WriteLine("[yellow]Going back...[/]");
@@ -682,6 +686,56 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 }
 
                 PrintGroups(results);
+            }
+            catch (Exception ex)
+            {
+                ConsoleUI.WriteError(ex.Message);
+            }
+
+            ConsoleUI.WriteLine();
+        }
+
+        private void ExecuteDeleteAll()
+        {
+            ConsoleUI.WriteHeader("DELETE ALL GROUPS", showCancelHint: true);
+
+            List<Group> currentGroups = null;
+            try
+            {
+                currentGroups = _groupService.GetAllGroups();
+            }
+            catch (NotFoundException)
+            {
+            }
+
+            if (currentGroups is null || currentGroups.Count == 0)
+            {
+                ConsoleUI.WriteError("No groups available to delete.");
+                ConsoleUI.WriteLine();
+                return;
+            }
+
+            PrintGroups(currentGroups);
+            ConsoleUI.WriteLine();
+
+        Confirm:
+            string confirm = ConsoleUI.Ask($"Are you sure you want to delete ALL [cyan]{currentGroups.Count}[/] group(s)? (y/n): ");
+            if (confirm.Equals("n", StringComparison.OrdinalIgnoreCase))
+            {
+                ConsoleUI.WriteLine("[yellow]Deletion cancelled.[/]");
+                ConsoleUI.WriteLine();
+                return;
+            }
+            if (!confirm.Equals("y", StringComparison.OrdinalIgnoreCase))
+            {
+                ConsoleUI.WriteError("Please enter 'y' for yes or 'n' for no.");
+                goto Confirm;
+            }
+
+            try
+            {
+                _groupService.DeleteAllGroups();
+                ConsoleUI.WriteSuccess("All groups have been deleted successfully!");
             }
             catch (Exception ex)
             {

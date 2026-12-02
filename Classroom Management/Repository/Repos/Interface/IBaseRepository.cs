@@ -13,5 +13,6 @@ namespace Repository.Repos.Interface
         List<T> GetAll();
         List<T> SearchCondition(Func<T, bool> func);
         T GetById(int id);
+        void DeleteAll();
     }
 }

@@ -17,5 +17,6 @@ namespace Service.GroupService.Interfaces
         List<Group> SearchGroupsbyName(string name);
         List<Group> GetGroupsbyRoomName(string name);
         List<Group> GetGroupsbyTeacherandRoomId(string? teacher, int? roomId);
+        void DeleteAllGroups();
     }
 }

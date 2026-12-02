@@ -258,5 +258,26 @@ namespace Service.RoomService
 
             return groups;
         }
+        public void DeleteAllRooms()
+        {
+            var rooms = _roomRepo.GetAll();
+            if (rooms is null || rooms.Count == 0)
+                throw new NotFoundException("No rooms found to delete.");
+
+            try
+            {
+                var groups = _groupRepo.GetAll();
+                if (groups != null && groups.Count > 0)
+                {
+                    _groupRepo.DeleteAll();
+                }
+            }
+            catch (NotFoundException)
+            {
+                
+            }
+
+            _roomRepo.DeleteAll();
+        }
     }
 }

@@ -300,5 +300,13 @@ namespace Service.GroupService
 
             return query.ToList();
         }
+        public void DeleteAllGroups()
+        {
+            var groups = _groupRepo.GetAll();
+            if (groups is null || groups.Count == 0)
+                throw new NotFoundException("No groups found to delete.");
+
+            _groupRepo.DeleteAll();
+        }
     }
 }

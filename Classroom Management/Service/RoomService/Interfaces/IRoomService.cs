@@ -17,5 +17,6 @@ namespace Service.RoomService.Interfaces
         List<Room> SearchRoomsByName(string name);
         List<Room> GetRoomsByNameOrFloor(string cond , string input);
         List<Group> GetRoomWithGroupsByRoomId(int roomId);
+        void DeleteAllRooms();
     }
 }

@@ -9,6 +9,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers.Enums
         Exit,
         Room,
         Group,
-        Instructions
+        Instructions,
+        SeedData
     }
 }
