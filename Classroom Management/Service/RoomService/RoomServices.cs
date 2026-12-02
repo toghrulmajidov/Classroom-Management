@@ -49,13 +49,13 @@ namespace Service.RoomService
                 throw new ArgumentOutOfRangeException(nameof(newRoom.Floor), "Floor must be between -5 and 100.");
             }
 
-            string normalizedName = newRoom.RoomName.Trim();
+            string normalizedName = NormalizeSpaces(newRoom.RoomName);
             List<Room> rooms = _roomRepo.GetAll() ?? new List<Room>();
 
             bool nameExists = rooms.Any(r =>
                 r != null &&
                 !string.IsNullOrWhiteSpace(r.RoomName) &&
-                string.Equals(r.RoomName.Trim(), normalizedName, StringComparison.OrdinalIgnoreCase));
+                string.Equals(NormalizeSpaces(r.RoomName), normalizedName, StringComparison.OrdinalIgnoreCase));
 
             if (nameExists)
             {
@@ -125,14 +125,14 @@ namespace Service.RoomService
             }
 
             string normalizedCond = cond.Trim();
-            string normalizedInput = input.Trim();
+            string normalizedInput = NormalizeSpaces(input);
 
             if (string.Equals("Name", normalizedCond, StringComparison.OrdinalIgnoreCase))
             {
                 return _roomRepo.SearchCondition(x =>
                     x != null &&
                     x.RoomName != null &&
-                    x.RoomName.Trim().Contains(normalizedInput, StringComparison.OrdinalIgnoreCase)) ?? new List<Room>();
+                    NormalizeSpaces(x.RoomName).Contains(normalizedInput, StringComparison.OrdinalIgnoreCase)) ?? new List<Room>();
             }
 
             if (string.Equals("Floor", normalizedCond, StringComparison.OrdinalIgnoreCase))
@@ -164,12 +164,12 @@ namespace Service.RoomService
                 return GetAllRooms();
             }
 
-            string normalized = name.Trim();
+            string normalized = NormalizeSpaces(name);
 
             return _roomRepo.SearchCondition(x =>
                 x != null &&
                 x.RoomName != null &&
-                x.RoomName.Trim().Contains(normalized, StringComparison.OrdinalIgnoreCase)) ?? new List<Room>();
+                NormalizeSpaces(x.RoomName).Contains(normalized, StringComparison.OrdinalIgnoreCase)) ?? new List<Room>();
         }
 
         public void UpdateRoom(Room updatedRoom)
@@ -210,16 +210,14 @@ namespace Service.RoomService
                 throw new ArgumentException("Room name can only contain letters and spaces.");
             }
 
-
-
-            string normalizedName = updatedRoom.RoomName.Trim();
+            string normalizedName = NormalizeSpaces(updatedRoom.RoomName);
             List<Room> rooms = _roomRepo.GetAll() ?? new List<Room>();
 
             bool nameExists = rooms.Any(r =>
                 r != null &&
                 r.Id != updatedRoom.Id &&
                 !string.IsNullOrWhiteSpace(r.RoomName) &&
-                string.Equals(r.RoomName.Trim(), normalizedName, StringComparison.OrdinalIgnoreCase));
+                string.Equals(NormalizeSpaces(r.RoomName), normalizedName, StringComparison.OrdinalIgnoreCase));
 
             if (nameExists)
             {
@@ -229,6 +227,7 @@ namespace Service.RoomService
             updatedRoom.RoomName = normalizedName;
             _roomRepo.Update(updatedRoom);
         }
+
         public List<Group> GetRoomWithGroupsByRoomId(int roomId)
         {
             if (roomId <= 0)
@@ -259,6 +258,7 @@ namespace Service.RoomService
 
             return groups;
         }
+
         public void DeleteAllRooms()
         {
             var rooms = _roomRepo.GetAll();
@@ -275,7 +275,6 @@ namespace Service.RoomService
             }
             catch (NotFoundException)
             {
-                
             }
 
             _roomRepo.DeleteAll();
@@ -331,6 +330,14 @@ namespace Service.RoomService
             }
 
             return rooms;
+        }
+
+        private static string NormalizeSpaces(string input)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+                return string.Empty;
+
+            return string.Join(" ", input.Split(' ', StringSplitOptions.RemoveEmptyEntries));
         }
     }
 }
