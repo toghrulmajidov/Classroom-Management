@@ -207,7 +207,7 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                     // If a prefix like "1" is waiting for a second digit (e.g., "10", "11"), wait briefly before auto-confirming "1"
                     if (keyBuffer.Length > 0)
                     {
-                        int waitMs = 600;
+                        int waitMs = 800;
                         bool secondKeyPressed = false;
                         var deadline = DateTime.UtcNow.AddMilliseconds(waitMs);
 

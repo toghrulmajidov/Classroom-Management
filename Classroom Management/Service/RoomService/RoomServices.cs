@@ -1,4 +1,5 @@
 ﻿using Domain.Entity;
+using Repository.Repos;
 using Repository.Repos.Interface;
 using Service.Helpers.Exceptions;
 using Service.RoomService.Interfaces;
@@ -11,11 +12,13 @@ namespace Service.RoomService
     public class RoomServices : IRoomService
     {
         private readonly IRoomRepository _roomRepo;
+        private readonly IGroupRepository _groupRepo;
         private static int _idCounter = 1;
 
-        public RoomServices(IRoomRepository repo)
+        public RoomServices(IRoomRepository repo, IGroupRepository groupRepo)
         {
             _roomRepo = repo ?? throw new ArgumentNullException(nameof(repo));
+            _groupRepo = groupRepo ?? throw new ArgumentNullException(nameof(groupRepo));
         }
 
         public void CreateRoom(Room newRoom)
@@ -224,6 +227,36 @@ namespace Service.RoomService
 
             updatedRoom.RoomName = normalizedName;
             _roomRepo.Update(updatedRoom);
+        }
+        public List<Group> GetRoomWithGroupsByRoomId(int roomId)
+        {
+            if (roomId <= 0)
+                throw new ArgumentOutOfRangeException(nameof(roomId), "Room Id must be greater than 0.");
+
+            Room room = GetRoomById(roomId);
+            if (room is null)
+                throw new NotFoundException($"No room found with Id {roomId}.");
+
+            List<Group> groups = new List<Group>();
+            try
+            {
+                var allGroups = _groupRepo.GetAll();
+                if (allGroups != null)
+                {
+                    groups = allGroups.Where(g => g != null && g.RoomId == roomId).ToList();
+                }
+            }
+            catch (NotFoundException)
+            {
+                // No groups in room
+            }
+
+            foreach (var group in groups)
+            {
+                group.GroupRoom = room;
+            }
+
+            return groups;
         }
     }
 }

@@ -216,43 +216,36 @@ namespace Service.GroupService
                 x.GroupName.Trim().Contains(normalized, StringComparison.OrdinalIgnoreCase)) ?? new List<Group>();
         }
 
-        public List<Group> GetRoomWithGroupsByGroupId(int groupId)
+
+        public List<Group> GetGroupsbyRoomName(string roomName)
         {
-            if (groupId <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(groupId), "Group Id cannot be negative or zero.");
-            }
+            if (string.IsNullOrWhiteSpace(roomName))
+                throw new ArgumentException("Room name cannot be empty.", nameof(roomName));
 
-            Group targetGroup = _groupRepo.GetById(groupId);
-            if (targetGroup is null)
-            {
-                throw new NotFoundException($"No Group found with Id {groupId}.");
-            }
-
-            Room room = _specificRoomRepo.GetById(targetGroup.RoomId);
-            if (room is null)
-            {
-                throw new NotFoundException($"No Room found with Id {targetGroup.RoomId} for Group {groupId}.");
-            }
-
-            List<Group> allGroups = _groupRepo.GetAll() ?? new List<Group>();
-
-            List<Group> groupsInRoom = allGroups
-                .Where(g => g != null && g.RoomId == room.Id)
-                .Select(g =>
-                {
-                    g.GroupRoom = room;
-                    return g;
-                })
+            var allRooms = _specificRoomRepo.GetAll();
+            var matchedRooms = allRooms?
+                .Where(r => r != null && r.RoomName.Equals(roomName.Trim(), StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
-            return groupsInRoom;
-        }
+            if (matchedRooms is null || matchedRooms.Count == 0)
+                throw new NotFoundException($"No room found with name '{roomName.Trim()}'.");
 
-        public List<Group> GetGroupsbyRoomName()
-        {
-            var groups = _groupRepo.GetAll();
-            return groups?.Where(g => g != null).ToList() ?? new List<Group>();
+            var matchedRoom = matchedRooms.First();
+
+            var allGroups = _groupRepo.GetAll();
+            var filteredGroups = allGroups?
+                .Where(g => g != null && g.RoomId == matchedRoom.Id)
+                .ToList() ?? new List<Group>();
+
+            if (filteredGroups.Count == 0)
+                throw new NotFoundException($"No groups found in room '{matchedRoom.RoomName}'.");
+
+            foreach (var group in filteredGroups)
+            {
+                group.GroupRoom = matchedRoom;
+            }
+
+            return filteredGroups;
         }
 
         public List<Group> GetGroupsbyTeacherandRoomId(string? teacher, int? roomId)
