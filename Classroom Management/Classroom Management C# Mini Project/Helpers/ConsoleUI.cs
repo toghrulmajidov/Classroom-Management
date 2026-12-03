@@ -13,7 +13,13 @@ namespace Classroom_Management_C__Mini_Project.Helpers
         private static int _lastCursorTop = -1;
         private static int _columnPatternStep = 0;
 
-        // Automatically enable UTF-8 on first access to ConsoleUI so symbols like ❖ and ◈ render properly
+        // Поставь true, если Windows Terminal 1.22+ поддерживает Sixel, но ConPTY режет флаг DA1
+        private const bool ForceSixel = false;
+        private static bool _waveTerminalProbed;
+        private static bool _waveSupportsSixel;
+        private static int _waveCellPxW = 9;
+        private static int _waveCellPxH = 19;
+
         static ConsoleUI()
         {
             try
@@ -24,7 +30,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             catch { }
         }
 
-        // Completely clears both the visible viewport and the terminal scrollback buffer
         public static void ClearScreen()
         {
             try
@@ -44,7 +49,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             _columnPatternStep = 0;
         }
 
-        // 1. Renders a centered header rule with an optional ESC cancellation hint
         public static void WriteHeader(string title, bool showCancelHint = false)
         {
             AnsiConsole.Write(new Rule($"[bold cyan]{title}[/]").RuleStyle("grey").Centered());
@@ -55,7 +59,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             Console.WriteLine();
         }
 
-        // 2. Renders a table or panel centered on screen with decorative side patterns (❖ and ◈)
         public static void WriteWidget(IRenderable renderable)
         {
             var grid = BuildDecoratedGrid(renderable);
@@ -63,7 +66,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             ExtendSideColumnsIfNeeded();
         }
 
-        // 3. Renders centered markup text without overwriting outer side columns
         public static void WriteLine(string markupText = "")
         {
             if (string.IsNullOrEmpty(markupText))
@@ -75,7 +77,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             WriteWidgetInPlace(new Markup(markupText));
         }
 
-        // 4. Displays a centered input prompt, extends side columns smoothly on scroll, and supports ESC cancellation
         public static string Ask(string promptMarkup, bool allowCancel = true)
         {
             ExtendSideColumnsIfNeeded();
@@ -93,7 +94,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             {
                 var keyInfo = Console.ReadKey(intercept: true);
 
-                // Master ESC key — instant return to menu
                 if (allowCancel && keyInfo.Key == ConsoleKey.Escape)
                 {
                     Console.WriteLine();
@@ -102,7 +102,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                     throw new OperationCancelledException();
                 }
 
-                // Confirm input (Enter)
                 if (keyInfo.Key == ConsoleKey.Enter)
                 {
                     Console.WriteLine();
@@ -110,7 +109,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                     return input.ToString().Trim();
                 }
 
-                // Delete character (Backspace)
                 if (keyInfo.Key == ConsoleKey.Backspace)
                 {
                     if (input.Length > 0)
@@ -121,7 +119,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                     continue;
                 }
 
-                // Standard printable character
                 if (!char.IsControl(keyInfo.KeyChar))
                 {
                     input.Append(keyInfo.KeyChar);
@@ -130,7 +127,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             }
         }
 
-        // 5. Displays a centered pause prompt and clears the screen + scrollback on key press
         public static void Pause(string message = "[grey]Press any key to continue...[/]")
         {
             ExtendSideColumnsIfNeeded();
@@ -139,24 +135,24 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             ClearScreen();
         }
 
-        // 6. Displays a centered green success message
         public static void WriteSuccess(string message) => WriteLine($"[green]{Markup.Escape(message)}[/]");
 
-        // 7. Displays a centered red error message
         public static void WriteError(string message) => WriteLine($"[red]{Markup.Escape(message)}[/]");
 
-        // 8. Interactive table menu supporting Up/Down arrow navigation, Enter, multi-digit number keys, and optional ESC cancel
-        public static T SelectFromTable<T>(List<(T Value, string Key, string Description)> items, bool allowCancel = false) where T : notnull
+        public static T SelectFromTable<T>(List<(T Value, string Key, string Description)> items, bool allowCancel = false, bool showWave = false) where T : notnull
         {
             int selectedIndex = 0;
             int tableTop = Console.CursorTop;
             var keyBuffer = new StringBuilder();
             DateTime lastKeyTime = DateTime.MinValue;
+            bool waveDrawn = false;
+
+            int trackedWinW = GetSafeWindowWidth();
+            int trackedWinH = GetSafeWindowHeight();
 
             Console.CursorVisible = false;
             try
             {
-                // Draw outer side columns if not yet present, otherwise extend existing ones downward
                 if (_columnsStartTop < 0)
                 {
                     _columnsBottomRow = -1;
@@ -211,7 +207,13 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                     WriteWidgetInPlace(new Markup("[grey]Use ↑/↓ arrows to navigate and press Enter (or number key)[/]"));
                     ExtendSideColumnsIfNeeded();
 
-                    // If a prefix like "1" is waiting for a second digit (e.g., "10", "11"), wait briefly before auto-confirming "1"
+                    if (showWave && !waveDrawn)
+                    {
+                        DrawKanagawaWave(Console.CursorTop + 1);
+                        Console.CursorVisible = false;
+                        waveDrawn = true;
+                    }
+
                     if (keyBuffer.Length > 0)
                     {
                         int waitMs = 800;
@@ -240,6 +242,30 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                             }
                         }
                     }
+
+                    // Отслеживаем разворачивание окна в полноэкранный режим в реальном времени
+                    while (!Console.KeyAvailable)
+                    {
+                        int curW = GetSafeWindowWidth();
+                        int curH = GetSafeWindowHeight();
+                        if (curW != trackedWinW || curH != trackedWinH)
+                        {
+                            System.Threading.Thread.Sleep(70);
+                            trackedWinW = GetSafeWindowWidth();
+                            trackedWinH = GetSafeWindowHeight();
+
+                            ClearScreen();
+                            WriteHeader("CLASSROOM MANAGEMENT SYSTEM");
+                            tableTop = Console.CursorTop;
+                            DrawSideColumns();
+                            waveDrawn = false;
+                            break;
+                        }
+                        System.Threading.Thread.Sleep(35);
+                    }
+
+                    if (!Console.KeyAvailable)
+                        continue;
 
                     var keyInfo = Console.ReadKey(intercept: true);
 
@@ -287,7 +313,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                         {
                             selectedIndex = exactMatchIndex;
 
-                            // Trigger immediately if no longer item keys start with this prefix (e.g., "2", "10", "11", or "1" in a 9-item menu)
                             if (!hasLongerPrefixMatch)
                             {
                                 keyBuffer.Clear();
@@ -308,7 +333,211 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             }
         }
 
-        // Wraps a renderable widget inside a 3-column Grid with decorative side borders
+        public static void DrawKanagawaWave(int startRow)
+        {
+            int savedLeft = Console.CursorLeft;
+            int savedTop = Console.CursorTop;
+
+            ProbeTerminalForSixel();
+
+            int targetRow = Math.Clamp(startRow, 0, Math.Max(0, Console.BufferHeight - 1));
+            Console.SetCursorPosition(0, targetRow);
+
+            KanagawaWaveRenderer.DrawKanagawaWave(
+                ForceSixel || _waveSupportsSixel,
+                _waveCellPxW,
+                _waveCellPxH
+            );
+
+            Console.SetCursorPosition(savedLeft, savedTop);
+        }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Explicit, Size = 20)]
+        private struct WinInputRecord
+        {
+            [System.Runtime.InteropServices.FieldOffset(0)] public ushort EventType;
+            [System.Runtime.InteropServices.FieldOffset(4)] public int KeyDown;
+            [System.Runtime.InteropServices.FieldOffset(8)] public ushort RepeatCount;
+            [System.Runtime.InteropServices.FieldOffset(10)] public ushort VirtualKeyCode;
+            [System.Runtime.InteropServices.FieldOffset(12)] public ushort VirtualScanCode;
+            [System.Runtime.InteropServices.FieldOffset(14)] public char UnicodeChar;
+            [System.Runtime.InteropServices.FieldOffset(16)] public uint ControlKeyState;
+        }
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr GetStdHandle(int nStdHandle);
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool GetConsoleMode(IntPtr hConsoleHandle, out uint lpMode);
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool SetConsoleMode(IntPtr hConsoleHandle, uint dwMode);
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool FlushConsoleInputBuffer(IntPtr hConsoleInput);
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool GetNumberOfConsoleInputEvents(IntPtr hConsoleInput, out uint lpcNumberOfEvents);
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "ReadConsoleInputW", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+        private static extern bool ReadConsoleInputW(
+            IntPtr hConsoleInput,
+            [System.Runtime.InteropServices.Out] WinInputRecord[] lpBuffer,
+            uint nLength,
+            out uint lpNumberOfEventsRead);
+
+        private static void ProbeTerminalForSixel()
+        {
+            if (_waveTerminalProbed) return;
+            _waveTerminalProbed = true;
+
+            if (Console.IsInputRedirected || Console.IsOutputRedirected)
+                return;
+
+            const int STD_INPUT_HANDLE = -10;
+            const int STD_OUTPUT_HANDLE = -11;
+            const uint ENABLE_PROCESSED_INPUT = 0x0001;
+            const uint ENABLE_LINE_INPUT = 0x0002;
+            const uint ENABLE_ECHO_INPUT = 0x0004;
+            const uint ENABLE_VIRTUAL_TERMINAL_INPUT = 0x0200;
+            const uint ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004;
+
+            bool isWindows = System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(
+                System.Runtime.InteropServices.OSPlatform.Windows);
+
+            IntPtr inHandle = IntPtr.Zero;
+            IntPtr outHandle = IntPtr.Zero;
+            uint origInMode = 0, origOutMode = 0;
+            bool inModeChanged = false, outModeChanged = false;
+
+            try
+            {
+                if (isWindows)
+                {
+                    inHandle = GetStdHandle(STD_INPUT_HANDLE);
+                    outHandle = GetStdHandle(STD_OUTPUT_HANDLE);
+
+                    if (outHandle != IntPtr.Zero && outHandle != new IntPtr(-1) && GetConsoleMode(outHandle, out origOutMode))
+                    {
+                        if ((origOutMode & ENABLE_VIRTUAL_TERMINAL_PROCESSING) == 0)
+                            outModeChanged = SetConsoleMode(outHandle, origOutMode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+                    }
+
+                    if (inHandle != IntPtr.Zero && inHandle != new IntPtr(-1) && GetConsoleMode(inHandle, out origInMode))
+                    {
+                        uint rawInMode = (origInMode | ENABLE_VIRTUAL_TERMINAL_INPUT) &
+                                         ~(ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT | ENABLE_PROCESSED_INPUT);
+                        if (rawInMode != origInMode)
+                            inModeChanged = SetConsoleMode(inHandle, rawInMode);
+
+                        FlushConsoleInputBuffer(inHandle);
+                    }
+                }
+
+                Console.Write("\x1b[16t\x1b[c");
+                Console.Out.Flush();
+
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                var resp = new StringBuilder(128);
+
+                if (isWindows && inHandle != IntPtr.Zero && inHandle != new IntPtr(-1))
+                {
+                    var buf = new WinInputRecord[64];
+                    while (sw.ElapsedMilliseconds < 320)
+                    {
+                        if (GetNumberOfConsoleInputEvents(inHandle, out uint pending) && pending > 0)
+                        {
+                            uint toRead = Math.Min(pending, (uint)buf.Length);
+                            if (ReadConsoleInputW(inHandle, buf, toRead, out uint readCount))
+                            {
+                                for (int i = 0; i < readCount; i++)
+                                {
+                                    if (buf[i].EventType == 1 && buf[i].KeyDown != 0 && buf[i].UnicodeChar != '\0')
+                                    {
+                                        char ch = buf[i].UnicodeChar;
+                                        resp.Append(ch);
+                                        if (ch == 'c' && resp.ToString().IndexOf("\x1b[?", StringComparison.Ordinal) >= 0)
+                                            goto ParseResponse;
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            System.Threading.Thread.Sleep(5);
+                        }
+                    }
+                }
+                else
+                {
+                    while (sw.ElapsedMilliseconds < 250)
+                    {
+                        while (Console.KeyAvailable)
+                        {
+                            char ch = Console.ReadKey(intercept: true).KeyChar;
+                            if (ch != '\0') resp.Append(ch);
+                            if (ch == 'c' && resp.ToString().IndexOf("\x1b[?", StringComparison.Ordinal) >= 0)
+                                goto ParseResponse;
+                        }
+                        System.Threading.Thread.Sleep(5);
+                    }
+                }
+
+            ParseResponse:
+                string text = resp.ToString();
+
+                int idx16 = text.IndexOf("\x1b[6;", StringComparison.Ordinal);
+                if (idx16 >= 0)
+                {
+                    int end16 = text.IndexOf('t', idx16 + 4);
+                    if (end16 > idx16 + 4)
+                    {
+                        string[] parts = text.Substring(idx16 + 4, end16 - (idx16 + 4)).Split(';');
+                        if (parts.Length >= 2 &&
+                            int.TryParse(parts[0], out int h) &&
+                            int.TryParse(parts[1], out int w) &&
+                            w >= 4 && w <= 48 && h >= 8 && h <= 96)
+                        {
+                            _waveCellPxW = w;
+                            _waveCellPxH = h;
+                        }
+                    }
+                }
+
+                int idxDa = text.IndexOf("\x1b[?", StringComparison.Ordinal);
+                if (idxDa >= 0)
+                {
+                    int endDa = text.IndexOf('c', idxDa + 3);
+                    if (endDa > idxDa + 3)
+                    {
+                        string[] attrs = text.Substring(idxDa + 3, endDa - (idxDa + 3)).Split(';');
+                        foreach (string a in attrs)
+                        {
+                            if (a == "4")
+                            {
+                                _waveSupportsSixel = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                _waveSupportsSixel = false;
+            }
+            finally
+            {
+                if (isWindows)
+                {
+                    if (inModeChanged && inHandle != IntPtr.Zero)
+                        SetConsoleMode(inHandle, origInMode);
+                    if (outModeChanged && outHandle != IntPtr.Zero)
+                        SetConsoleMode(outHandle, origOutMode);
+                }
+            }
+        }
+
         private static Grid BuildDecoratedGrid(IRenderable renderable)
         {
             int height = EstimateHeight(renderable);
@@ -348,7 +577,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             return grid;
         }
 
-        // Renders a widget centered in place without overwriting outer screen margins
         private static void WriteWidgetInPlace(IRenderable renderable)
         {
             int windowWidth = GetSafeWindowWidth();
@@ -389,7 +617,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             Console.WriteLine();
         }
 
-        // Draws mirrored decorative columns once along the left and right edges of the console window
         private static void DrawSideColumns()
         {
             int width = GetSafeWindowWidth();
@@ -442,7 +669,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             Console.SetCursorPosition(savedLeft, savedTop);
         }
 
-        // Seamlessly extends the existing side columns downward with continuous pattern alternation on scroll
         private static void ExtendSideColumnsIfNeeded()
         {
             if (_columnsStartTop < 0 || _columnsBottomRow < 0) return;
@@ -469,7 +695,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             int leftMargin = 3;
             int rightMargin = width - 11;
 
-            // Only replace the 3 rows that previously held the bottom cap so earlier rows keep their pattern
             int newMiddleEndRow = viewportBottomCapRow - 3;
             int rewriteFromRow = newMiddleEndRow - 2;
 
@@ -509,7 +734,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             Console.SetCursorPosition(savedLeft, savedTop);
         }
 
-        // Returns a repeating middle pattern line for the decorative side columns
         private static string GetColumnMiddleSegment(int index)
         {
             if (index % 8 == 4)
@@ -519,7 +743,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             return "[grey]║[/]  [yellow]║║[/]  [grey]║[/]";
         }
 
-        // Estimates the rendered line height of a Spectre.Console widget
         private static int EstimateHeight(IRenderable renderable)
         {
             var options = RenderOptions.Create(AnsiConsole.Console, AnsiConsole.Profile.Capabilities);
@@ -532,7 +755,6 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             return Math.Max(2, lines);
         }
 
-        // Strips Spectre.Console markup tags to measure plain text length
         private static string RemoveMarkupTags(string text)
         {
             var sb = new StringBuilder(text.Length);
@@ -552,21 +774,18 @@ namespace Classroom_Management_C__Mini_Project.Helpers
             return sb.ToString();
         }
 
-        // Safely retrieves the current console window width with a fallback default
         private static int GetSafeWindowWidth()
         {
             try { return Console.WindowWidth > 0 ? Console.WindowWidth : 80; }
             catch { return 80; }
         }
 
-        // Safely retrieves the current console window height with a fallback default
         private static int GetSafeWindowHeight()
         {
             try { return Console.WindowHeight > 0 ? Console.WindowHeight : 25; }
             catch { return 25; }
         }
 
-        // Custom exception thrown when the user presses ESC to abort an input operation
         public class OperationCancelledException : Exception { }
     }
 }

@@ -827,14 +827,14 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 .Border(TableBorder.Rounded)
                 .BorderColor(Color.Grey);
 
-            table.AddColumn("[bold cyan]Id[/]");
-            table.AddColumn("[bold cyan]Room Name[/]");
-            table.AddColumn("[bold cyan]Capacity[/]");
-            table.AddColumn("[bold cyan]Floor[/]");
+            table.AddColumn("[bold yellow]Id[/]");
+            table.AddColumn("[bold yellow]Room Name[/]");
+            table.AddColumn("[bold yellow]Capacity[/]");
+            table.AddColumn("[bold yellow]Floor[/]");
 
             if (showGroupCount)
             {
-                table.AddColumn("[bold cyan]Group Count[/]");
+                table.AddColumn("[bold yellow]Group Count[/]");
             }
 
             foreach (var room in rooms)
@@ -843,8 +843,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
                 bool isHighlighted = highlightId.HasValue && room.Id == highlightId.Value;
 
-                string idText = isHighlighted ? $"[bold green]{room.Id}[/]" : room.Id.ToString();
-                string nameText = isHighlighted ? $"[bold green]{Markup.Escape(room.RoomName)}[/]" : Markup.Escape(room.RoomName);
+                string idText = isHighlighted ? $"[bold green]{room.Id}[/]" : $"[yellow]{room.Id}[/]";
+                string nameText = isHighlighted ? $"[bold green]{Markup.Escape(room.RoomName)}[/]" : $"[cyan]{Markup.Escape(room.RoomName)}[/]";
                 string capText = isHighlighted ? $"[bold green]{room.Capacity}[/]" : room.Capacity.ToString();
                 string floorText = isHighlighted ? $"[bold green]{room.Floor}[/]" : room.Floor.ToString();
 
