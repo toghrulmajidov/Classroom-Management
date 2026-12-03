@@ -202,9 +202,19 @@ namespace Classroom_Management_C__Mini_Project.Helpers
                     }
 
                     var grid = BuildDecoratedGrid(menuTable);
+                    int expectedEndRow = tableTop + EstimateHeight(grid) + 2; // +1 пустая строка и +1 строка подсказки
+
                     WriteWidgetInPlace(grid);
                     Console.WriteLine();
                     WriteWidgetInPlace(new Markup("[grey]Use ↑/↓ arrows to navigate and press Enter (or number key)[/]"));
+
+                    // Если вывод упёрся в низ буфера и прокрутил консоль вверх, сдвигаем tableTop на величину скролла
+                    int actualEndRow = Console.CursorTop;
+                    if (actualEndRow < expectedEndRow)
+                    {
+                        tableTop = Math.Max(0, tableTop - (expectedEndRow - actualEndRow));
+                    }
+
                     ExtendSideColumnsIfNeeded();
 
                     if (showWave && !waveDrawn)
