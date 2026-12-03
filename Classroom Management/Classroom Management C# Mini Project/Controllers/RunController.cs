@@ -46,7 +46,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 ConsoleUI.ClearScreen();
                 ConsoleUI.WriteHeader("CLASSROOM MANAGEMENT SYSTEM");
 
-                EnumRun selectedOption = ConsoleUI.SelectFromTable(menuItems);
+                EnumRun selectedOption = ConsoleUI.SelectFromTable(menuItems, showWave: true);
                 ConsoleUI.WriteLine();
 
                 switch (selectedOption)
