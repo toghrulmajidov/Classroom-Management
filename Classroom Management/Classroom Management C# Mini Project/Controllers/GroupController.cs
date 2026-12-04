@@ -1,8 +1,8 @@
 ﻿using Classroom_Management_C__Mini_Project.Helpers;
 using Classroom_Management_C__Mini_Project.Helpers.Enums;
-using Service.Helpers;
 using Domain.Entity;
 using Service.GroupService.Interfaces;
+using Service.Helpers;
 using Service.Helpers.Exceptions;
 using Service.RoomService.Interfaces;
 using Spectre.Console;
@@ -55,42 +55,18 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 {
                     switch (selectedOption)
                     {
-                        case EnumGroup.Create:
-                            ExecuteCreate();
-                            break;
-                        case EnumGroup.Update:
-                            ExecuteUpdate();
-                            break;
-                        case EnumGroup.Delete:
-                            ExecuteDelete();
-                            break;
-                        case EnumGroup.GetAll:
-                            ExecuteGetAll();
-                            break;
-                        case EnumGroup.ById:
-                            ExecuteGetGroupById();
-                            break;
-                        case EnumGroup.ByTeacher:
-                            ExecuteGetAllGroupsbyTeacher();
-                            break;
-                        case EnumGroup.ByRoomId:
-                            ExecuteGetAllGroupsbyRoomId();
-                            break;
-                        case EnumGroup.ByName:
-                            ExecuteSearchGroupsByName();
-                            break;
-                        case EnumGroup.GroupsByRoomName:
-                            ExecuteGetGroupsbyRoomName();
-                            break;
-                        case EnumGroup.GroupsByTeacherAndRoomId:
-                            ExecuteGetGroupsByTeacherAndRoomId();
-                            break;
-                        case EnumGroup.DeleteAll:
-                            ExecuteDeleteAll();
-                            break;
-                        case EnumGroup.Sort:
-                            ExecuteSort();
-                            break;
+                        case EnumGroup.Create: ExecuteCreate(); break;
+                        case EnumGroup.Update: ExecuteUpdate(); break;
+                        case EnumGroup.Delete: ExecuteDelete(); break;
+                        case EnumGroup.GetAll: ExecuteGetAll(); break;
+                        case EnumGroup.ById: ExecuteGetGroupById(); break;
+                        case EnumGroup.ByTeacher: ExecuteGetAllGroupsbyTeacher(); break;
+                        case EnumGroup.ByRoomId: ExecuteGetAllGroupsbyRoomId(); break;
+                        case EnumGroup.ByName: ExecuteSearchGroupsByName(); break;
+                        case EnumGroup.GroupsByRoomName: ExecuteGetGroupsbyRoomName(); break;
+                        case EnumGroup.GroupsByTeacherAndRoomId: ExecuteGetGroupsByTeacherAndRoomId(); break;
+                        case EnumGroup.DeleteAll: ExecuteDeleteAll(); break;
+                        case EnumGroup.Sort: ExecuteSort(); break;
                         case EnumGroup.Exit:
                             ConsoleUI.WriteLine("[yellow]Going back...[/]");
                             ConsoleUI.Pause();
@@ -99,7 +75,7 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 }
                 catch (OperationCancelledException)
                 {
-                    // if esc return to menu
+                    // Return to menu on ESC
                 }
 
                 ConsoleUI.Pause();
@@ -110,16 +86,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             ConsoleUI.WriteHeader("CREATE GROUP", showCancelHint: true);
 
-            List<Room> availableRooms = null;
-            try
-            {
-                availableRooms = _roomService.GetAllRooms();
-            }
-            catch (NotFoundException)
-            {
-            }
-
-            if (availableRooms is null || availableRooms.Count == 0)
+            var availableRooms = TryGetAllRooms();
+            if (availableRooms.Count == 0)
             {
                 var warningPanel = new Panel(
                     "[yellow]No rooms exist in the system yet![/]\n" +
@@ -138,59 +106,35 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             PrintAvailableRooms(availableRooms);
             ConsoleUI.WriteLine();
 
-        Name:
-            string inputName = ConsoleUI.Ask("Enter Group Name (e.g. PA-103): ");
-            if (string.IsNullOrWhiteSpace(inputName) || !System.Text.RegularExpressions.Regex.IsMatch(inputName.Trim(), @"^[a-zA-Zа-яА-ЯёЁ]+(-[0-9]+)?$"))
-            {
-                ConsoleUI.WriteError("Invalid format. Use only letters, or letters followed by '-' and digits (e.g., PA-103).");
-                goto Name;
-            }
-
-            try
-            {
-                var existingGroups = _groupService.GetAllGroups();
-                if (existingGroups != null && existingGroups.Any(g => g != null && g.GroupName.Equals(inputName.Trim(), StringComparison.OrdinalIgnoreCase)))
-                {
-                    ConsoleUI.WriteError($"Group with name '{Markup.Escape(inputName.Trim())}' already exists. Please enter another name.");
-                    goto Name;
-                }
-            }
-            catch (NotFoundException) { }
+            string groupName = PromptUniqueGroupName("Enter Group Name (e.g. PA-103): ", allowEmpty: false)!;
             ConsoleUI.WriteLine();
 
-        Tc:
-            string inputTeacher = ConsoleUI.Ask("Enter Teacher Name: ");
-            if (string.IsNullOrWhiteSpace(inputTeacher) || inputTeacher.Any(c => !char.IsLetter(c) && c != ' '))
-            {
-                ConsoleUI.WriteError("Invalid input. Only letters and spaces are allowed.");
-                goto Tc;
-            }
+            string teacherName = PromptAlphaName(
+                "Enter Teacher Name: ",
+                "Invalid input. Only letters and spaces are allowed.",
+                allowEmpty: false)!;
             ConsoleUI.WriteLine();
 
-        Id:
-            string inputId = ConsoleUI.Ask("Enter Room Id from the table above: ");
-            if (string.IsNullOrWhiteSpace(inputId) || !int.TryParse(inputId, out int roomId) || roomId <= 0)
-            {
-                ConsoleUI.WriteError("Enter a valid number (greater than 0).");
-                goto Id;
-            }
+            int roomId = InputValidator.PromptInt(
+                "Enter Room Id from the table above: ", 1, int.MaxValue,
+                "Enter a valid number (greater than 0).");
             ConsoleUI.WriteLine();
 
             try
             {
                 _groupService.CreateGroup(new Group
                 {
-                    GroupName = inputName.Trim(),
-                    Teacher = FormatTeacherName(inputTeacher),
+                    GroupName = groupName,
+                    Teacher = FormatTeacherName(teacherName),
                     RoomId = roomId
                 });
 
                 ConsoleUI.WriteSuccess("Group created successfully!");
                 ConsoleUI.WriteLine();
 
-                var allGroups = _groupService.GetAllGroups();
-                int? createdId = allGroups?.LastOrDefault()?.Id;
-                if (allGroups != null && allGroups.Count > 0)
+                var allGroups = TryGetAllGroups();
+                int? createdId = allGroups.LastOrDefault()?.Id;
+                if (allGroups.Count > 0)
                 {
                     PrintGroups(allGroups, highlightId: createdId);
                 }
@@ -207,16 +151,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             ConsoleUI.WriteHeader("DELETE GROUP", showCancelHint: true);
 
-            List<Group> currentGroups = null;
-            try
-            {
-                currentGroups = _groupService.GetAllGroups();
-            }
-            catch (NotFoundException)
-            {
-            }
-
-            if (currentGroups is null || currentGroups.Count == 0)
+            var currentGroups = TryGetAllGroups();
+            if (currentGroups.Count == 0)
             {
                 ConsoleUI.WriteError("No groups available to delete.");
                 ConsoleUI.WriteLine();
@@ -225,13 +161,10 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
             PrintGroups(currentGroups);
             ConsoleUI.WriteLine();
-        Id:
-            string strId = ConsoleUI.Ask("Enter Group Id to delete: ");
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId) || groupId <= 0)
-            {
-                ConsoleUI.WriteError("Enter a valid number (greater than 0).");
-                goto Id;
-            }
+
+            int groupId = InputValidator.PromptInt(
+                "Enter Group Id to delete: ", 1, int.MaxValue,
+                "Enter a valid number (greater than 0).");
             ConsoleUI.WriteLine();
 
             try
@@ -239,19 +172,13 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 _groupService.DeleteGroup(groupId);
                 ConsoleUI.WriteSuccess("Group deleted successfully!");
                 ConsoleUI.WriteLine();
-                try
+
+                var remainingGroups = TryGetAllGroups();
+                if (remainingGroups.Count > 0)
                 {
-                    var remainingGroups = _groupService.GetAllGroups();
-                    if (remainingGroups != null && remainingGroups.Count > 0)
-                    {
-                        PrintGroups(remainingGroups);
-                    }
-                    else
-                    {
-                        ConsoleUI.WriteLine("[grey]No groups left.[/]");
-                    }
+                    PrintGroups(remainingGroups);
                 }
-                catch (NotFoundException)
+                else
                 {
                     ConsoleUI.WriteLine("[grey]No groups left.[/]");
                 }
@@ -268,16 +195,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             ConsoleUI.WriteHeader("UPDATE GROUP", showCancelHint: true);
 
-            List<Group> currentGroups = null;
-            try
-            {
-                currentGroups = _groupService.GetAllGroups();
-            }
-            catch (NotFoundException)
-            {
-            }
-
-            if (currentGroups is null || currentGroups.Count == 0)
+            var currentGroups = TryGetAllGroups();
+            if (currentGroups.Count == 0)
             {
                 ConsoleUI.WriteError("No groups available to update.");
                 ConsoleUI.WriteLine();
@@ -287,13 +206,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             PrintGroups(currentGroups);
             ConsoleUI.WriteLine();
 
-        Id:
-            string strId = ConsoleUI.Ask("Enter Group Id to update: ");
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId) || groupId <= 0)
-            {
-                ConsoleUI.WriteError("Enter a valid number (greater than 0).");
-                goto Id;
-            }
+            int groupId = InputValidator.PromptInt(
+                "Enter Group Id to update: ", 1, int.MaxValue,
+                "Enter a valid number (greater than 0).");
 
             Group existingGroup;
             try
@@ -315,67 +230,33 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             }
             ConsoleUI.WriteLine();
 
-        Name:
-            string newName = ConsoleUI.Ask($"Enter new Group Name [grey](Enter to keep '{Markup.Escape(existingGroup.GroupName)}')[/]: ");
-            if (!string.IsNullOrWhiteSpace(newName))
-            {
-                if (!System.Text.RegularExpressions.Regex.IsMatch(newName.Trim(), @"^[a-zA-Zа-яА-ЯёЁ]+(-[0-9]+)?$"))
-                {
-                    ConsoleUI.WriteError("Invalid format. Use only letters, or letters followed by '-' and digits (e.g., PA-103).");
-                    goto Name;
-                }
-
-                try
-                {
-                    var existingGroups = _groupService.GetAllGroups();
-                    if (existingGroups != null && existingGroups.Any(g => g != null && g.Id != groupId && g.GroupName.Equals(newName.Trim(), StringComparison.OrdinalIgnoreCase)))
-                    {
-                        ConsoleUI.WriteError($"Group with name '{Markup.Escape(newName.Trim())}' already exists. Please enter another name.");
-                        goto Name;
-                    }
-                }
-                catch (NotFoundException) { }
-            }
-            string finalName = string.IsNullOrWhiteSpace(newName) ? existingGroup.GroupName : newName.Trim();
+            string? newName = PromptUniqueGroupName(
+                $"Enter new Group Name [grey](Enter to keep '{Markup.Escape(existingGroup.GroupName)}')[/]: ",
+                allowEmpty: true,
+                excludeGroupId: groupId);
+            string finalName = newName ?? existingGroup.GroupName;
             ConsoleUI.WriteLine();
 
-        Tc:
-            string newTeacher = ConsoleUI.Ask($"Enter new Teacher Name [grey](Enter to keep '{Markup.Escape(existingGroup.Teacher)}')[/]: ");
-            if (!string.IsNullOrWhiteSpace(newTeacher) && newTeacher.Any(c => !char.IsLetter(c) && c != ' '))
-            {
-                ConsoleUI.WriteError("Invalid input. Only letters and spaces are allowed.");
-                goto Tc;
-            }
-            string finalTeacher = string.IsNullOrWhiteSpace(newTeacher) ? existingGroup.Teacher : newTeacher.Trim();
+            string? newTeacher = PromptAlphaName(
+                $"Enter new Teacher Name [grey](Enter to keep '{Markup.Escape(existingGroup.Teacher)}')[/]: ",
+                "Invalid input. Only letters and spaces are allowed.",
+                allowEmpty: true);
+            string finalTeacher = newTeacher is null ? existingGroup.Teacher : FormatTeacherName(newTeacher);
             ConsoleUI.WriteLine();
 
-            List<Room> availableRooms = null;
-            try
-            {
-                availableRooms = _roomService.GetAllRooms();
-            }
-            catch (NotFoundException)
-            {
-            }
-
-            if (availableRooms != null && availableRooms.Count > 0)
+            var availableRooms = TryGetAllRooms();
+            if (availableRooms.Count > 0)
             {
                 ConsoleUI.WriteLine("[bold yellow]Available Rooms:[/]");
                 PrintAvailableRooms(availableRooms);
                 ConsoleUI.WriteLine();
             }
 
-        RoomId:
-            string newRoomIdStr = ConsoleUI.Ask($"Enter new Room Id [grey](Enter to keep '{existingGroup.RoomId}')[/]: ");
-            int finalRoomId = existingGroup.RoomId;
-            if (!string.IsNullOrWhiteSpace(newRoomIdStr))
-            {
-                if (!int.TryParse(newRoomIdStr, out finalRoomId) || finalRoomId <= 0)
-                {
-                    ConsoleUI.WriteError("Enter a valid number (greater than 0).");
-                    goto RoomId;
-                }
-            }
+            int? newRoomId = InputValidator.PromptOptionalInt(
+                $"Enter new Room Id [grey](Enter to keep '{existingGroup.RoomId}')[/]: ",
+                1, int.MaxValue,
+                "Enter a valid number (greater than 0).");
+            int finalRoomId = newRoomId ?? existingGroup.RoomId;
             ConsoleUI.WriteLine();
 
             try
@@ -384,15 +265,15 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 {
                     Id = groupId,
                     GroupName = finalName,
-                    Teacher = FormatTeacherName(finalTeacher),
+                    Teacher = finalTeacher,
                     RoomId = finalRoomId
                 });
 
                 ConsoleUI.WriteSuccess("Group updated successfully!");
                 ConsoleUI.WriteLine();
 
-                var updatedGroups = _groupService.GetAllGroups();
-                if (updatedGroups != null && updatedGroups.Count > 0)
+                var updatedGroups = TryGetAllGroups();
+                if (updatedGroups.Count > 0)
                 {
                     PrintGroups(updatedGroups, highlightId: groupId);
                 }
@@ -433,13 +314,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             ConsoleUI.WriteHeader("GET GROUP BY ID", showCancelHint: true);
 
-        Id:
-            string strId = ConsoleUI.Ask("Enter Group Id: ");
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int groupId) || groupId <= 0)
-            {
-                ConsoleUI.WriteError("Enter a valid number (greater than 0).");
-                goto Id;
-            }
+            int groupId = InputValidator.PromptInt(
+                "Enter Group Id: ", 1, int.MaxValue,
+                "Enter a valid number (greater than 0).");
             ConsoleUI.WriteLine();
 
             Group existingGroup;
@@ -469,16 +346,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             ConsoleUI.WriteHeader("GROUPS BY TEACHER", showCancelHint: true);
 
-            List<Group> groups = null;
-            try
-            {
-                groups = _groupService.GetAllGroups();
-            }
-            catch (NotFoundException)
-            {
-            }
-
-            if (groups is not null && groups.Count > 0)
+            var groups = TryGetAllGroups();
+            if (groups.Count > 0)
             {
                 var teacherCounts = groups
                     .Where(g => !string.IsNullOrWhiteSpace(g.Teacher))
@@ -499,19 +368,16 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 }
             }
 
-        Tc:
-            string inputTeacher = ConsoleUI.Ask("Enter Teacher Name: ");
-            if (string.IsNullOrWhiteSpace(inputTeacher) || inputTeacher.Any(c => !char.IsLetter(c) && c != ' '))
-            {
-                ConsoleUI.WriteError("Invalid input. Only letters and spaces are allowed.");
-                goto Tc;
-            }
+            string teacherName = PromptAlphaName(
+                "Enter Teacher Name: ",
+                "Invalid input. Only letters and spaces are allowed.",
+                allowEmpty: false)!;
             ConsoleUI.WriteLine();
 
             List<Group> existingGroup;
             try
             {
-                existingGroup = _groupService.GetAllGroupsbyTeacher(inputTeacher.Trim());
+                existingGroup = _groupService.GetAllGroupsbyTeacher(teacherName);
             }
             catch (Exception ex)
             {
@@ -522,12 +388,12 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
             if (existingGroup is null || existingGroup.Count == 0)
             {
-                ConsoleUI.WriteError($"No group found with Teacher {Markup.Escape(inputTeacher.Trim())}.");
+                ConsoleUI.WriteError($"No group found with Teacher {Markup.Escape(teacherName)}.");
                 ConsoleUI.WriteLine();
                 return;
             }
 
-            ConsoleUI.WriteLine($"[bold cyan]{Markup.Escape(inputTeacher.Trim())}'s groups:[/]");
+            ConsoleUI.WriteLine($"[bold cyan]{Markup.Escape(teacherName)}'s groups:[/]");
             ConsoleUI.WriteLine();
             PrintGroups(existingGroup);
             ConsoleUI.WriteLine();
@@ -537,13 +403,9 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             ConsoleUI.WriteHeader("GROUPS BY ROOM ID", showCancelHint: true);
 
-        Id:
-            string strId = ConsoleUI.Ask("Enter Room Id: ");
-            if (string.IsNullOrWhiteSpace(strId) || !int.TryParse(strId, out int roomId) || roomId <= 0)
-            {
-                ConsoleUI.WriteError("Enter a valid number (greater than 0).");
-                goto Id;
-            }
+            int roomId = InputValidator.PromptInt(
+                "Enter Room Id: ", 1, int.MaxValue,
+                "Enter a valid number (greater than 0).");
             ConsoleUI.WriteLine();
 
             List<Group> existingGroups;
@@ -575,23 +437,26 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             ConsoleUI.WriteHeader("SEARCH GROUPS BY NAME", showCancelHint: true);
 
-        Search:
-            string input = ConsoleUI.Ask("Enter Group Name to search [grey](or press Enter to show all)[/]: ");
-            if (!string.IsNullOrWhiteSpace(input) && input.Any(c => !char.IsLetterOrDigit(c) && c != ' ' && c != '-'))
-            {
-                ConsoleUI.WriteError("Invalid input. Only letters, digits, spaces, and '-' are allowed.");
-                goto Search;
-            }
+            string searchQuery = InputValidator.PromptUntilValid(
+                "Enter Group Name to search [grey](or press Enter to show all)[/]: ",
+                input =>
+                {
+                    if (!InputValidator.IsValidGroupSearch(input))
+                        return (false, string.Empty, "Invalid input. Only letters, digits, spaces, and '-' are allowed.");
+
+                    return (true, InputValidator.NormalizeSpaces(input), string.Empty);
+                });
+
             ConsoleUI.WriteLine();
 
             try
             {
-                var results = _groupService.SearchGroupsbyName(input);
+                var results = _groupService.SearchGroupsbyName(searchQuery);
                 if (results is null || results.Count == 0)
                 {
-                    ConsoleUI.WriteError(string.IsNullOrWhiteSpace(input)
+                    ConsoleUI.WriteError(string.IsNullOrEmpty(searchQuery)
                         ? "No groups found in the system."
-                        : $"No groups found matching '{Markup.Escape(input.Trim())}'.");
+                        : $"No groups found matching '{Markup.Escape(searchQuery)}'.");
                     ConsoleUI.WriteLine();
                     return;
                 }
@@ -610,19 +475,16 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             ConsoleUI.WriteHeader("GET GROUPS BY ROOM NAME", showCancelHint: true);
 
-        RoomName:
-            string inputRoomName = ConsoleUI.Ask("Enter Room Name: ");
-            if (string.IsNullOrWhiteSpace(inputRoomName) || inputRoomName.Any(c => !char.IsLetter(c) && c != ' '))
-            {
-                ConsoleUI.WriteError("Invalid input. Room Name can only contain letters and spaces.");
-                goto RoomName;
-            }
+            string roomName = PromptAlphaName(
+                "Enter Room Name: ",
+                "Invalid input. Room Name can only contain letters and spaces.",
+                allowEmpty: false)!;
             ConsoleUI.WriteLine();
 
             List<Group> groups;
             try
             {
-                groups = _groupService.GetGroupsbyRoomName(inputRoomName.Trim());
+                groups = _groupService.GetGroupsbyRoomName(roomName);
             }
             catch (Exception ex)
             {
@@ -633,12 +495,12 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
             if (groups is null || groups.Count == 0)
             {
-                ConsoleUI.WriteError($"No groups found in room '{Markup.Escape(inputRoomName.Trim())}'.");
+                ConsoleUI.WriteError($"No groups found in room '{Markup.Escape(roomName)}'.");
                 ConsoleUI.WriteLine();
                 return;
             }
 
-            ConsoleUI.WriteLine($"[bold cyan]Groups in '{Markup.Escape(groups[0].GroupRoom?.RoomName ?? inputRoomName.Trim())}':[/]");
+            ConsoleUI.WriteLine($"[bold cyan]Groups in '{Markup.Escape(groups[0].GroupRoom?.RoomName ?? roomName)}':[/]");
             ConsoleUI.WriteLine();
             PrintGroups(groups);
             ConsoleUI.WriteLine();
@@ -648,36 +510,28 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             ConsoleUI.WriteHeader("FILTER GROUPS BY TEACHER & ROOM ID", showCancelHint: true);
 
-        SearchStart:
-        Tc:
-            string teacherInput = ConsoleUI.Ask("Enter Teacher Name [grey](or press Enter to search only by Room)[/]: ");
-            if (!string.IsNullOrWhiteSpace(teacherInput) && teacherInput.Any(c => !char.IsLetter(c) && c != ' '))
-            {
-                ConsoleUI.WriteError("Invalid input. Teacher Name can only contain letters and spaces.");
-                goto Tc;
-            }
-            string? teacher = string.IsNullOrWhiteSpace(teacherInput) ? null : teacherInput.Trim();
-            ConsoleUI.WriteLine();
+            string? teacher;
+            int? roomId;
 
-        RoomId:
-            string roomIdInput = ConsoleUI.Ask("Enter Room Id [grey](or press Enter to search only by Teacher)[/]: ");
-            int? roomId = null;
-            if (!string.IsNullOrWhiteSpace(roomIdInput))
+            while (true)
             {
-                if (!int.TryParse(roomIdInput, out int parsedRoomId) || parsedRoomId <= 0)
-                {
-                    ConsoleUI.WriteError("Enter a valid number (greater than 0).");
-                    goto RoomId;
-                }
-                roomId = parsedRoomId;
-            }
-            ConsoleUI.WriteLine();
+                teacher = PromptAlphaName(
+                    "Enter Teacher Name [grey](or press Enter to search only by Room)[/]: ",
+                    "Invalid input. Teacher Name can only contain letters and spaces.",
+                    allowEmpty: true);
+                ConsoleUI.WriteLine();
 
-            if (teacher is null && roomId is null)
-            {
+                roomId = InputValidator.PromptOptionalInt(
+                    "Enter Room Id [grey](or press Enter to search only by Teacher)[/]: ",
+                    1, int.MaxValue,
+                    "Enter a valid number (greater than 0).");
+                ConsoleUI.WriteLine();
+
+                if (teacher is not null || roomId is not null)
+                    break;
+
                 ConsoleUI.WriteError("You must enter at least a Teacher Name or a Room Id!");
                 ConsoleUI.WriteLine();
-                goto SearchStart;
             }
 
             try
@@ -704,16 +558,8 @@ namespace Classroom_Management_C__Mini_Project.Controllers
         {
             ConsoleUI.WriteHeader("DELETE ALL GROUPS", showCancelHint: true);
 
-            List<Group> currentGroups = null;
-            try
-            {
-                currentGroups = _groupService.GetAllGroups();
-            }
-            catch (NotFoundException)
-            {
-            }
-
-            if (currentGroups is null || currentGroups.Count == 0)
+            var currentGroups = TryGetAllGroups();
+            if (currentGroups.Count == 0)
             {
                 ConsoleUI.WriteError("No groups available to delete.");
                 ConsoleUI.WriteLine();
@@ -723,18 +569,14 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             PrintGroups(currentGroups);
             ConsoleUI.WriteLine();
 
-        Confirm:
-            string confirm = ConsoleUI.Ask($"Are you sure you want to delete ALL [cyan]{currentGroups.Count}[/] group(s)? (y/n): ");
-            if (confirm.Equals("n", StringComparison.OrdinalIgnoreCase))
+            bool confirmed = InputValidator.PromptYesNo(
+                $"Are you sure you want to delete ALL [cyan]{currentGroups.Count}[/] group(s)? (y/n): ");
+
+            if (!confirmed)
             {
                 ConsoleUI.WriteLine("[yellow]Deletion cancelled.[/]");
                 ConsoleUI.WriteLine();
                 return;
-            }
-            if (!confirm.Equals("y", StringComparison.OrdinalIgnoreCase))
-            {
-                ConsoleUI.WriteError("Please enter 'y' for yes or 'n' for no.");
-                goto Confirm;
             }
 
             try
@@ -757,12 +599,12 @@ namespace Classroom_Management_C__Mini_Project.Controllers
             try
             {
                 var fieldOptions = new List<(EnumGroupSortField Value, string Key, string Description)>
-        {
-            (EnumGroupSortField.GroupName, "1", "Sort by Group Name"),
-            (EnumGroupSortField.Teacher, "2", "Sort by Teacher Name"),
-            (EnumGroupSortField.RoomName, "3", "Sort by Room Name"),
-            (EnumGroupSortField.RoomId, "4", "Sort by Room Id")
-        };
+                {
+                    (EnumGroupSortField.GroupName, "1", "Sort by Group Name"),
+                    (EnumGroupSortField.Teacher, "2", "Sort by Teacher Name"),
+                    (EnumGroupSortField.RoomName, "3", "Sort by Room Name"),
+                    (EnumGroupSortField.RoomId, "4", "Sort by Room Id")
+                };
 
                 ConsoleUI.WriteLine("[bold yellow]Step 1: Choose field to sort by:[/]");
                 ConsoleUI.WriteLine();
@@ -770,10 +612,10 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 ConsoleUI.WriteLine();
 
                 var directionOptions = new List<(EnumSortDirection Value, string Key, string Description)>
-        {
-            (EnumSortDirection.Ascending, "1", "Ascending (A-Z / Low to High)"),
-            (EnumSortDirection.Descending, "2", "Descending (Z-A / High to Low)")
-        };
+                {
+                    (EnumSortDirection.Ascending, "1", "Ascending (A-Z / Low to High)"),
+                    (EnumSortDirection.Descending, "2", "Descending (Z-A / High to Low)")
+                };
 
                 ConsoleUI.WriteLine("[bold yellow]Step 2: Choose sort direction:[/]");
                 ConsoleUI.WriteLine();
@@ -786,13 +628,91 @@ namespace Classroom_Management_C__Mini_Project.Controllers
                 PrintGroups(sortedGroups);
                 ConsoleUI.WriteLine();
             }
-            catch (ConsoleUI.OperationCancelledException)
+            catch (OperationCancelledException)
             {
+                // Return to menu on ESC
             }
             catch (Exception ex)
             {
                 ConsoleUI.WriteError(ex.Message);
                 ConsoleUI.WriteLine();
+            }
+        }
+
+        private string? PromptUniqueGroupName(string promptMarkup, bool allowEmpty, int? excludeGroupId = null)
+        {
+            return InputValidator.PromptUntilValid(promptMarkup, input =>
+            {
+                if (string.IsNullOrWhiteSpace(input))
+                {
+                    return allowEmpty
+                        ? (true, (string?)null, string.Empty)
+                        : (false, null, "Invalid format. Use only letters, or letters followed by '-' and digits (e.g., PA-103).");
+                }
+
+                if (!InputValidator.IsValidGroupName(input))
+                {
+                    return (false, null, "Invalid format. Use only letters, or letters followed by '-' and digits (e.g., PA-103).");
+                }
+
+                string trimmed = input.Trim();
+                var existingGroups = TryGetAllGroups();
+
+                bool isDuplicate = existingGroups.Any(g =>
+                    g != null &&
+                    (!excludeGroupId.HasValue || g.Id != excludeGroupId.Value) &&
+                    g.GroupName.Equals(trimmed, StringComparison.OrdinalIgnoreCase));
+
+                if (isDuplicate)
+                {
+                    return (false, null, $"Group with name '{Markup.Escape(trimmed)}' already exists. Please enter another name.");
+                }
+
+                return (true, (string?)trimmed, string.Empty);
+            });
+        }
+
+        private static string? PromptAlphaName(string promptMarkup, string errorMessage, bool allowEmpty)
+        {
+            return InputValidator.PromptUntilValid(promptMarkup, input =>
+            {
+                if (string.IsNullOrWhiteSpace(input))
+                {
+                    return allowEmpty
+                        ? (true, (string?)null, string.Empty)
+                        : (false, null, errorMessage);
+                }
+
+                if (!InputValidator.IsValidAlphaName(input))
+                {
+                    return (false, null, errorMessage);
+                }
+
+                return (true, (string?)InputValidator.NormalizeSpaces(input), string.Empty);
+            });
+        }
+
+        private List<Group> TryGetAllGroups()
+        {
+            try
+            {
+                return _groupService.GetAllGroups() ?? new List<Group>();
+            }
+            catch (NotFoundException)
+            {
+                return new List<Group>();
+            }
+        }
+
+        private List<Room> TryGetAllRooms()
+        {
+            try
+            {
+                return _roomService.GetAllRooms() ?? new List<Room>();
+            }
+            catch (NotFoundException)
+            {
+                return new List<Room>();
             }
         }
 
@@ -877,13 +797,14 @@ namespace Classroom_Management_C__Mini_Project.Controllers
 
         private static string FormatTeacherName(string name)
         {
-            if (string.IsNullOrWhiteSpace(name))
+            string normalized = InputValidator.NormalizeSpaces(name);
+            if (normalized.Length == 0)
                 return string.Empty;
 
-            var words = name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var words = normalized.Split(' ');
             for (int i = 0; i < words.Length; i++)
             {
-                words[i] = char.ToUpper(words[i][0]) + words[i].Substring(1).ToLower();
+                words[i] = char.ToUpper(words[i][0]) + words[i][1..].ToLower();
             }
 
             return string.Join(" ", words);
